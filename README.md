@@ -1,60 +1,98 @@
 # Muse Agentic Orchestra
 
-**Versi:** 1.0 (adopsi 7 Desember 2026) · **Status:** standar aktif setelah adopsi — menggantikan cap lama Orchestra (maks 5 worker).
+Standar orkestrasi multi-agent untuk Muse: bagaimana satu agent utama (root)
+memimpin worker, membagi tugas per domain, dan menutup pekerjaan dengan bukti,
+bukan klaim. Versi 1.0, diadopsi 7 Desember 2026, dipakai harian di VM
+pemiliknya dan direplikasi dari repo ini sebagai sumber kebenaran.
 
-Direktori ini adalah rumah standar Agentic Orchestra: kebijakan, kontrak, workflow, konfigurasi routing, dan evaluasi. Semua dokumen user-facing di sini berbahasa Indonesia.
+Prinsipnya satu kalimat: **parent-led, domain-dispatched, skill-routed,
+evidence-gated.**
 
-## Apa isinya
+## Aturan inti
 
-| File / folder | Isi |
+- **Root pemilik keputusan.** Worker mengerjakan scope-nya, root memverifikasi
+  bukti dan mengambil keputusan akhir.
+- **Kedalaman delegasi maks 2.** Worker level terdalam tidak spawn lagi.
+- **Fan-out default 1-2 worker.** Tiga hanya untuk tugas ringan independen
+  setelah resource preflight; training/ML berat satu worker.
+- **Satu write owner per artifact.** Reviewer read-only kecuali diberi scope
+  tulis terpisah.
+- **Kontrak wajib.** Setiap spawn membawa task contract, setiap hasil memakai
+  result contract, setiap handoff memakai handoff packet 9 item.
+- **Risk tier T0-T3.** T3 (deploy, publish, hapus data, ubah akun, transaksi,
+  pentest aktif) wajib approval manusia eksplisit plus approval receipt,
+  sebelum aksi.
+- **Evidence gate.** Klaim penting harus didukung file, log, test, output
+  tool, atau sumber yang bisa diperiksa. Status `complete` dilarang bila
+  acceptance criteria utama belum diuji.
+- **Skill secukupnya.** Muat 1-3 skill inti per worker, maks 4 lintas
+  disiplin. Verifikasi skill ada di disk sebelum dipakai, jangan preload
+  seluruh katalog.
+- **Tool preflight.** Baca dokumentasi connector, cek status/auth connector
+  itu saja, bedakan read vs write, catat hasil yang diamati.
+
+## Isi repo
+
+| Folder / file | Isi |
 |---|---|
-| `AGENTS.md` | Kebijakan singkat untuk root dan semua worker — file yang diterima worker saat di-spawn. |
-| `ORCHESTRA-PLAYBOOK.md` | Playbook lengkap (adaptasi blueprint ke workspace nyata). Baca ini dulu bila baru. |
-| `config/orchestra-policy.yaml` | Kebijakan mesin: depth, fan-out, risk tier, approval. |
-| `config/domain-routing.yaml` | Trigger → domain lead → worker pool (semua nama agent/skill terverifikasi live). |
-| `config/skill-routing-map.yaml` | Pemetaan skill kanonis — **dimiliki S2** (lihat `config/README.md`). |
-| `contracts/` | Kontrak yang wajib dipakai: task, handoff, result, approval receipt, universal wrapper. |
-| `workflows/` | 7 workflow per domain (software, akademik/NLP, security, SEO/konten, finansial, Linux/Android, maintenance orchestra). |
-| `evaluations/` | Test case routing, eval retrieval skill, dan rubrik kualitas agent. |
-| `runs/` | Log per task: `runs/YYYY/MM/<task-id>/`. |
-| `lessons/` | `LESSONS.md` — pelajaran yang terbukti dari pekerjaan nyata. |
+| `ORCHESTRA-PLAYBOOK.md` | Playbook lengkap. Baca ini dulu. |
+| `AGENTS.md` | Kebijakan singkat untuk root dan semua worker. |
+| `config/` | Policy mesin, domain routing, skill routing map, lint registry. |
+| `contracts/` | Task, handoff, result, approval receipt, universal wrapper, schema, renderer brief. |
+| `workflows/` | 10 workflow per domain: software, akademik/NLP, security, SEO/konten, finansial, Linux/Android, bounty, Facebook, maintenance. |
+| `tools/` | Guardrails, generator registry mesin, validasi registry, resume run, redaction log. |
+| `policy-check/` | Pemeriksa kebijakan T3/scope/allowlist, fail-closed, dengan test regresi. |
+| `sop-graph/` | Graph review spawn dan verifier-nya. |
+| `registry/` | Registry tim, lane, dan policy. |
+| `skill-manifest/` | Manifest skill dan pemeriksanya. |
+| `reconciliation/` | Rekonsiliasi inventaris live vs tercatat. |
+| `retry/` | Retry dengan re-check approval sesudah backoff. |
+| `healthchecks/` | Definisi dan runner healthcheck. |
+| `record-schemas/` | Schema record penyelesaian cron dan validatornya. |
 
-## Standar baru dalam satu halaman
+Yang sengaja **tidak** ikut repo publik: run log, artefak evaluasi, lessons,
+checkpoint, secret, dan data pribadi. Registry mesin (inventaris agent, skill,
+connector di satu VM) juga tidak dipublish karena isinya spesifik mesin dan
+cepat basi; generatornya ada di `tools/generate_machine_registries.py`, jadi
+setiap mesin generate registry-nya sendiri.
 
-- **Parent-led, domain-dispatched, skill-routed, evidence-gated.** Root (Muse) pemilik konteks dan keputusan akhir.
-- **Kedalaman delegasi maks 2** di bawah root. Worker level terdalam tidak boleh spawn lagi.
-- **Fan-out default 1–2 worker.** 3 hanya untuk tugas ringan yang independen dan setelah resource preflight. Tugas training/ML berat: 1 worker.
-- **Satu write owner per artifact.** Reviewer/evidence collector read-only kecuali diberi scope tulis terpisah.
-- **Kontrak wajib:** setiap spawn membawa task contract; setiap hasil memakai result contract; setiap handoff memakai handoff packet (9 item).
-- **Risk tier T0–T3.** T3 (deploy, publish, hapus data, ubah akun, transaksi, pentest aktif) wajib approval manusia eksplisit sebelum aksi, dengan approval receipt.
-- **Evidence gate:** klaim penting harus didukung file, log, test, output tool, atau sumber yang bisa diperiksa. Status `complete` dilarang bila acceptance criteria utama belum diuji.
-- **Skill live-first:** muat 1–3 skill inti per worker, maksimal 4 bila lintas-disiplin. Verifikasi `SKILL.md` ada di disk sebelum dipakai. Jangan preload 3.426 skill.
-- **Tool preflight:** baca `CONNECTOR.md`, cek status/auth connector itu saja, bedakan read vs write, catat hasil yang diamati.
+## Cara pakai
 
-## Yang masih butuh validasi (jangan diklaim sudah jalan)
+Clone, lalu verifikasi checkout bersih jalan:
 
-- Mekanisme spawn 5 persona pada runtime Muse — **tervalidasi 7 Des 2026 (12/12 smoke test)**. Persona lain masih NEEDS_VALIDATION; gunakan brief persona sebagai role instruction pada worker.
-- Runner-specific spawn adapter — blueprint menyatakan schema spawn belum resmi; adaptasikan field registry pada runtime yang benar-benar dipakai.
-- 216 system connector — dokumentasi ada, status login live belum terverifikasi.
-- `custom.makefun` endpoint MCP — terverifikasi live 8 Des 2026: public 25 tool, auth 87 tool, gate G7.
-- `custom.parallel` — HTTP 402, kredit tidak mencukupi.
-- Binary `rea` dan `ctx7` — terverifikasi live 8 Des 2026: REA 7.0.0 (274 tool), ctx7 CLI 0.13.1 (+ context7-mcp 4.9.7).
-- `custom.openrouter` — model gratis (`:free`) saja, kecuali user mengubah eksplisit.
+```bash
+git clone https://github.com/KanekiCraynet/muse-agentic-orchestra.git
+cd muse-agentic-orchestra
+python3 config/lint-registries.py
+python3 -m unittest discover -s tools -p 'test_*.py'
+python3 -m unittest discover -s retry -p 'test_*.py'
+python3 policy-check/test_codeant_regressions.py
+```
 
-## Catatan transisi
+Lint registry melaporkan tiga registry mesin sebagai SKIP eksplisit di
+checkout publik. Di VM live, generate dulu registry-nya lalu jalankan mode
+ketat:
 
-Tugas implementasi standardisasi ini sendiri berjalan di bawah **cap lama** (maks 5 worker termasuk koordinator), karena kebijakan baru berlaku hanya setelah adopsi. Semua tugas setelah adopsi memakai cap baru di atas.
+```bash
+python3 tools/generate_machine_registries.py
+python3 config/lint-registries.py --require-machine-registries
+```
 
-## Batasan cakupan
+Untuk memakai standarnya: baca `ORCHESTRA-PLAYBOOK.md`, salin `AGENTS.md`
+sebagai kebijakan worker, sesuaikan `config/domain-routing.yaml` dengan
+agent dan skill yang benar-benar ada di mesinmu, dan pakai kontrak di
+`contracts/` untuk setiap delegasi.
 
-Standardisasi ini hanya menata lapisan organisasi (agent/skill/connector/tim/registry/kontrak/workflow). Artefak konten **tidak** direstrukturisasi oleh tugas ini: workdir bounty, modul CPNS, KomikStream, dan user files tetap di tempatnya.
+Catatan jujur: file YAML di repo ini adalah doktrin yang dibaca dan diikuti
+agent utama, bukan konfigurasi yang dieksekusi runtime. Penegakannya lewat
+kontrak, guardrail, dan policy-check yang bisa ditest di atas.
 
-## Registry sumber kebenaran
+## Review
 
-- Agent registry dan skill registry: dimiliki S1/S2 — lihat `~/workspace/custom-skills/TEAM-ROSTER.md`, `~/workspace/custom-skills/ORCHESTRA-HANDOFF-PROTOCOL.md`, dan `~/workspace/custom-skills/INDEX.md`.
-- Inventaris sumber: `~/workspace/your_files/agents-skills-tools.md` (regenerasi 7 Des 2026: 310 agent — 5 persona + 305 agency, 284 brief spawnable + 21 supporting docs; 3.426 skill live; 224 connector).
-- Blueprint sumber (read-only, jangan dipindah/diedit): `~/workspace/user/files/muse-agentic-orchestra-blueprint.md`.
+Kode dan workflow repo ini direview eksternal oleh CodeAnt lewat PR; temuan
+diperbaiki di PR terpisah dan di-merge sesudah review ulang acc. Riwayatnya
+ada di tab Pull requests.
 
-## Edisi publik
+## Lisensi
 
-Repo ini edisi publik untuk code review: kode, workflow, config, contracts, tools, registry, dan playbook. Run log, artefak evaluasi, secret, dan data pribadi sengaja tidak disertakan. Lisensi Apache-2.0, lihat `LICENSE`.
+Apache-2.0, lihat `LICENSE`.
