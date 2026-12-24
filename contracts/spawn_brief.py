@@ -109,6 +109,7 @@ def main(argv=None):
         out.parent.mkdir(parents=True, exist_ok=True)
         out.write_text(brief_text)
     except OSError as e:
+        _remove_stale()
         print(f"FAIL: cannot write brief: {e}", file=sys.stderr)
         return 1
 
@@ -128,10 +129,7 @@ def main(argv=None):
     except OSError as e:
         # Brief is written but the sidecar is not: that state must not pass as
         # a rendered brief. Remove the brief and fail rather than emit half.
-        try:
-            out.unlink()
-        except OSError:
-            pass
+        _remove_stale()
         print(f"FAIL: cannot write sidecar, brief removed: {e}", file=sys.stderr)
         return 1
 

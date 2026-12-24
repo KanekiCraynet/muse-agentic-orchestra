@@ -39,14 +39,14 @@ class CodeAntRegressions(unittest.TestCase):
         with tempfile.TemporaryDirectory() as td:
             td = Path(td)
             manifest = td / "m.json"; snapshot = td / "s.json"
-            manifest.write_text(json.dumps({"files": [{"path": "nope", "sha256": "x"}]}))
-            # file missing would also drift; use existing file under HOME instead
-            rel = "workspace/muse-agentic-orchestra/README.md"
+            rel = "README.md"
             import hashlib
-            digest = hashlib.sha256((Path.home() / rel).read_bytes()).hexdigest()
+            (td / rel).write_text("x")
+            digest = hashlib.sha256(b"x").hexdigest()
             manifest.write_text(json.dumps({"files": [{"path": rel, "sha256": digest}]}))
             snapshot.write_text(json.dumps({"counts": {"a": 1}}))
-            with mock.patch.object(reconcile, "run_replay",
+            with mock.patch.object(reconcile, "HOME", td), \
+                 mock.patch.object(reconcile, "run_replay",
                                    return_value={"status": "check-failed", "error": "boom"}):
                 report, code = reconcile.do_check(manifest, snapshot, {"a": 1}, None)
             self.assertEqual(code, 1)
@@ -61,6 +61,7 @@ class CodeAntRegressions(unittest.TestCase):
             with mock.patch.object(reconcile, "DEFAULT_LOG", log):
                 self.assertEqual(reconcile.log_events_mentioning("docs/README.md"), [])
                 self.assertEqual(len(reconcile.log_events_mentioning("other/README.md")), 1)
+                self.assertEqual(reconcile.log_events_mentioning("README.md"), [])
 
     def test_stale_brief_removed_on_refusal(self):
         with tempfile.TemporaryDirectory() as td:

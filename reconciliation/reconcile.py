@@ -66,6 +66,7 @@ import argparse
 import hashlib
 import json
 import os
+import re
 import subprocess
 import sys
 import time
@@ -239,7 +240,9 @@ def log_events_mentioning(path_rel: str) -> list:
             except json.JSONDecodeError:
                 continue
             hay = json.dumps(ev, ensure_ascii=False)
-            if needle in hay:
+            # Full-path match with boundaries: docs/README.md must not
+            # match other/docs/README.md or docs/README.md.bak.
+            if re.search(r"(?<![\w./-])" + re.escape(needle) + r"(?![\w./-])", hay):
                 hits.append({"seq": ev.get("seq"), "actor": ev.get("actor"),
                              "kind": ev.get("kind"), "fact_id": ev.get("fact_id")})
     except OSError:
