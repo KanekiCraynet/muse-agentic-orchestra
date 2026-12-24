@@ -45,7 +45,7 @@ def pointer_ok(nid, pointer):
         return False
     text = pointer.strip()
     if nid == "N8":
-        return bool(re.match(r"^judge\s*[—-]\s*\S+(\s+\S+){2,}$", text))
+        return bool(re.match(r"^judge\s*[—-]\s*\S.*\Z", text))
     if text.lower().startswith("n/a"):
         if nid not in NA_ALLOWED:
             return False

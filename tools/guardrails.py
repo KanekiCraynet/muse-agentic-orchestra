@@ -39,7 +39,7 @@ AUDIT = WS / "your_files/skill-audit-20261206.md"
 
 PAID_CURATED = {"generate-image", "imagegen", "stable-diffusion"}
 TIERS = {"T0", "T1", "T2", "T3"}
-RECEIPT_RE = re.compile(r"^APR-\d{8}-\d{3,}$")
+RECEIPT_RE = re.compile(r"^APR-\d{8}-\d{3,}\Z")  # \Z: $ would allow a trailing newline
 APPENDIX_A = {"test-driven-development", "debugging-and-error-recovery",
               "agent-skill-evaluation", "code-quality-standards", "bug-fixes",
               "dev-commands-and-standards"}

@@ -52,7 +52,7 @@ TIERS = {"T0", "T1", "T2", "T3"}
 ACTION_KINDS = {"read", "write", "external"}
 # Receipt ids are minted as APR-YYYYMMDD-NNN (contracts/APPROVAL-RECEIPT.md).
 # Anything else ("none" variants, "x", null, empty) is not a receipt.
-RECEIPT_RE = re.compile(r"^APR-\d{8}-\d{3,}$")
+RECEIPT_RE = re.compile(r"^APR-\d{8}-\d{3,}\Z")  # \Z: $ would allow a trailing newline
 
 
 def _expand(path):

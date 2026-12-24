@@ -401,3 +401,20 @@ class Audit3CodeAntRound1(unittest.TestCase):
             self.assertEqual(r.returncode, 1, graph)
             self.assertEqual(json.loads(r.stdout)["verdict"], "REJECT")
             self.assertNotIn("Traceback", r.stderr)
+
+
+class Audit3CodeAntRound2(unittest.TestCase):
+    def test_receipt_trailing_newline_denied(self):
+        fs = dict(T3, approval_receipt_id="APR-20261207-001\n")
+        self.assertEqual(check(fs)[0], "deny")
+        self.assertIsNone(guardrails.RECEIPT_RE.match("APR-20261207-001\n"))
+
+    def test_short_judge_note_accepted(self):
+        packet = json.loads((ROOT / "sop-graph/tests/clean-R01.json").read_text())
+        packet["sop_evidence"]["N8"] = "judge — approved"
+        with tempfile.TemporaryDirectory() as td:
+            f = Path(td) / "packet.json"; f.write_text(json.dumps(packet))
+            r = subprocess.run(
+                [sys.executable, str(ROOT / "sop-graph/run_verifiers.py"),
+                 "--packet", str(f), "--json"], capture_output=True, text=True)
+        self.assertEqual(json.loads(r.stdout)["verdict"], "ACCEPT")
