@@ -472,5 +472,15 @@ class Audit3CodeAntRound4(unittest.TestCase):
         self.assertNotIn("Traceback", r.stderr)
 
 
+class Audit3CodeAntRound5(unittest.TestCase):
+    def test_invalid_registry_yaml_is_problem_not_crash(self):
+        with tempfile.TemporaryDirectory() as td:
+            reg = Path(td) / "subagents"; reg.mkdir()
+            (reg / "sa.broken.yaml").write_text("id: [unclosed\n")
+            with mock.patch.object(guardrails, "REG", Path(td)):
+                p = guardrails.check({"agent": "broken"}, set())
+        self.assertTrue(any("unreadable" in x for x in p), p)
+
+
 if __name__ == "__main__":
     unittest.main()

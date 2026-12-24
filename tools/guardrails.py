@@ -54,7 +54,9 @@ def load_banned():
             "and '## 6.' sections in skill-audit-20261206.md); refusing to guess "
             "the banned set — fix the audit file or this parser") from e
     deleted = set(re.findall(r"\| `([a-z0-9][a-z0-9\-]*)` \|", sec))
-    live = {d.name for d in CS.iterdir() if d.is_dir() and (d / "SKILL.md").is_file()}
+    live = ({d.name for d in CS.iterdir()
+             if d.is_dir() and (d / "SKILL.md").is_file()}
+            if CS.is_dir() else set())
     return (deleted | APPENDIX_A) - live
 
 
@@ -94,7 +96,10 @@ def check(dispatch, banned):
     yf = REG / "subagents" / f"sa.{agent}.yaml"
     if not yf.is_file():
         return [f"agent not in registry: {agent}"]
-    d = yaml.safe_load(yf.read_text())
+    try:
+        d = yaml.safe_load(yf.read_text())
+    except (OSError, yaml.YAMLError) as e:
+        return [f"agent registry entry unreadable: {agent}: {e}"]
     if not isinstance(d, dict):
         return [f"agent registry entry is not a mapping: {agent}"]
     # brief exists (C9)
@@ -186,9 +191,19 @@ def main():
     ap.add_argument("--tools", default="")
     ap.add_argument("--tier", default="T1")
     args = ap.parse_args()
-    banned = load_banned()
+    try:
+        banned = load_banned()
+    except (OSError, RuntimeError) as e:
+        print(json.dumps({"pass": False, "problems": [str(e)]}, indent=2))
+        return 1
     if args.dispatch:
-        dispatch = json.loads(Path(args.dispatch).read_text())
+        try:
+            dispatch = json.loads(Path(args.dispatch).read_text())
+        except (OSError, ValueError) as e:
+            print(json.dumps({"pass": False,
+                              "problems": [f"dispatch unreadable: {e}"]},
+                             indent=2))
+            return 1
     else:
         # --check-agent documents the "sa.<name>" form; check() expects the
         # bare name (it builds sa.{agent}.yaml itself). Strip the prefix so
