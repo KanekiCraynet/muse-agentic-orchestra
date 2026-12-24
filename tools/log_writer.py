@@ -160,13 +160,13 @@ def validate(event: dict) -> list:
     unknown = set(event) - set(REQUIRED_FIELDS) - set(OPTIONAL_FIELDS)
     if unknown:
         errors.append(f"unknown fields: {sorted(unknown)}")
-    if event.get("domain") not in VALID_DOMAINS:
+    if not isinstance(event.get("domain"), str) or event["domain"] not in VALID_DOMAINS:
         errors.append(f"invalid domain: {event.get('domain')!r}")
-    if event.get("risk_tier") not in VALID_RISK_TIERS:
+    if not isinstance(event.get("risk_tier"), str) or event["risk_tier"] not in VALID_RISK_TIERS:
         errors.append(f"invalid risk_tier: {event.get('risk_tier')!r}")
-    if event.get("status") not in VALID_STATUSES:
+    if not isinstance(event.get("status"), str) or event["status"] not in VALID_STATUSES:
         errors.append(f"invalid status: {event.get('status')!r}")
-    if event.get("verification") not in VALID_VERIFICATION:
+    if not isinstance(event.get("verification"), str) or event["verification"] not in VALID_VERIFICATION:
         errors.append(f"invalid verification: {event.get('verification')!r}")
     if not isinstance(event.get("skill_ids"), list):
         errors.append("skill_ids must be a list")

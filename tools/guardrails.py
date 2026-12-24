@@ -95,8 +95,11 @@ def check(dispatch, banned):
     if not yf.is_file():
         return [f"agent not in registry: {agent}"]
     d = yaml.safe_load(yf.read_text())
+    if not isinstance(d, dict):
+        return [f"agent registry entry is not a mapping: {agent}"]
     # brief exists (C9)
-    brief = d.get("source", {}).get("brief", "")
+    source = d.get("source") if isinstance(d.get("source"), dict) else {}
+    brief = source.get("brief", "") if isinstance(source.get("brief"), str) else ""
     bp = (CS / brief) if brief else Path()
     if not brief or not bp.is_file():
         problems.append(f"brief_path missing on disk: {brief}")
@@ -105,7 +108,8 @@ def check(dispatch, banned):
     # malformed value ("", {}, 0) is rejected, never silently defaulted.
     skills = dispatch.get("skills", [])
     if isinstance(skills, list) and not skills:
-        skills = d.get("skills", {}).get("l1", [])
+        skills = (d.get("skills") or {}).get("l1", []) \
+            if isinstance(d.get("skills"), dict) else []
     if not isinstance(skills, list) or not all(isinstance(x, str) for x in skills):
         problems.append("skills must be a list of skill names")
         skills = []
@@ -114,7 +118,8 @@ def check(dispatch, banned):
         problems.append(f"l1 size {len(l1)} > 6")
     l0_raw = dispatch.get("l0", [])
     if isinstance(l0_raw, list) and not l0_raw:
-        l0_raw = d.get("skills", {}).get("l0", [])
+        l0_raw = (d.get("skills") or {}).get("l0", []) \
+            if isinstance(d.get("skills"), dict) else []
     if not isinstance(l0_raw, list) or not all(isinstance(x, str) for x in l0_raw):
         problems.append("l0 must be a list of skill names")
         l0_raw = []
@@ -129,7 +134,10 @@ def check(dispatch, banned):
         if s in PAID_CURATED and not dispatch.get("paid_approved"):
             problems.append(f"[PAID] skill without approval flag: {s}")
     # tools
-    deny = set(d.get("tools", {}).get("deny", []))
+    deny_raw = (d.get("tools") or {}).get("deny", []) \
+        if isinstance(d.get("tools"), dict) else []
+    deny = {x for x in deny_raw if isinstance(x, str)} \
+        if isinstance(deny_raw, list) else set()
     tools = dispatch.get("tools", [])
     if not isinstance(tools, list) or not all(isinstance(x, str) for x in tools):
         problems.append("tools must be a list of tool names")
@@ -140,7 +148,7 @@ def check(dispatch, banned):
     # tier: exact enum only ("t3" is not T3 and must not skip the receipt
     # check); T3 needs a well-formed receipt id AND its provenance.
     tier = dispatch.get("tier", "T1")
-    if tier not in TIERS:
+    if not isinstance(tier, str) or tier not in TIERS:
         problems.append(f"risk tier must be one of T0..T3, got {tier!r}")
     receipt = dispatch.get("approval_receipt")
     if receipt is not None and not (isinstance(receipt, str)

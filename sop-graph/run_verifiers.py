@@ -70,9 +70,11 @@ def main():
         return 1
     nodes = graph.get("nodes") if isinstance(graph, dict) else None
     if not isinstance(packet, dict) or not isinstance(graph, dict) \
-            or not graph.get("id") or not graph.get("version") \
+            or not isinstance(graph.get("id"), str) or not graph["id"] \
+            or not isinstance(graph.get("version"), str) or not graph["version"] \
             or not isinstance(nodes, list) or not nodes \
-            or not all(isinstance(n, dict) and n.get("id")
+            or not all(isinstance(n, dict)
+                       and isinstance(n.get("id"), str) and n["id"]
                        and n.get("check_kind") in ("mechanical", "judge")
                        for n in nodes):
         print(json.dumps({"verdict": "REJECT",

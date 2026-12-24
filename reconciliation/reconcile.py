@@ -329,7 +329,8 @@ def check_counts(snapshot: dict, live: dict | None, replay: dict) -> dict:
             result["not_collected"].append(key)
             continue
         snap_v, live_v = snap_counts[key], live[key]
-        if not isinstance(live_v, int) or isinstance(live_v, bool):
+        if not isinstance(live_v, int) or isinstance(live_v, bool) \
+                or not isinstance(snap_v, int) or isinstance(snap_v, bool):
             result["compared"].append(
                 {"key": key, "snapshot": snap_v, "live": live_v,
                  "delta": None, "status": "invalid-live-count"})
@@ -356,7 +357,8 @@ def check_counts(snapshot: dict, live: dict | None, replay: dict) -> dict:
             live_v = replay.get(rkey)
             if snap_v is None:
                 continue
-            if not isinstance(live_v, int) or isinstance(live_v, bool):
+            if not isinstance(live_v, int) or isinstance(live_v, bool) \
+                    or not isinstance(snap_v, int) or isinstance(snap_v, bool):
                 result["compared"].append({
                     "key": key, "snapshot": snap_v, "live": live_v,
                     "delta": None, "status": "invalid-replay-count",

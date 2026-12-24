@@ -445,5 +445,32 @@ class Audit3CodeAntRound3(unittest.TestCase):
             case.tearDown()
 
 
+class Audit3CodeAntRound4(unittest.TestCase):
+    def test_unhashable_ids_and_tier(self):
+        failures = []
+        lint_registries.check_records(
+            {"count": 1, "records": [{"agent_id": []}]},
+            "agent-registry.json", "records", [], None, failures)
+        self.assertTrue(any("not a string" in f for f in failures), failures)
+        case = Audit3Guardrails("test_06_skill_path_spelling_normalized")
+        case.setUp()
+        try:
+            p = guardrails.check(case.base(tier=["T3"]), case.banned)
+            self.assertTrue(any("tier" in x for x in p), p)
+        finally:
+            case.tearDown()
+        packet = ROOT / "sop-graph/tests/clean-R01.json"
+        graph = {"id": "g", "version": "1",
+                 "nodes": [{"id": ["N1"], "check_kind": "mechanical"}]}
+        with tempfile.TemporaryDirectory() as td:
+            g = Path(td) / "graph.json"; g.write_text(json.dumps(graph))
+            r = subprocess.run(
+                [sys.executable, str(ROOT / "sop-graph/run_verifiers.py"),
+                 "--packet", str(packet), "--graph", str(g), "--json"],
+                capture_output=True, text=True)
+        self.assertEqual(json.loads(r.stdout)["verdict"], "REJECT")
+        self.assertNotIn("Traceback", r.stderr)
+
+
 if __name__ == "__main__":
     unittest.main()

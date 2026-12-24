@@ -96,6 +96,9 @@ def check_records(data, name, key, required, path_field, failures):
             failures.append(f"{name}: record #{i} is not an object")
             continue
         rid = rec.get(id_field, f"#{i}")
+        if not isinstance(rid, str):
+            failures.append(f"{name}: record #{i}: {id_field} is not a string")
+            rid = f"#{i}"
         if rid in seen:
             failures.append(f"{name}: duplicate {id_field} '{rid}'")
         seen.add(rid)
@@ -193,6 +196,10 @@ def main():
                                     "is not an object")
                     continue
                 name = conn.get("name", "?")
+                if not isinstance(name, str):
+                    failures.append("tool-registry.json: connector name "
+                                    "is not a string")
+                    name = "?"
                 if name in seen:
                     failures.append(f"tool-registry.json: duplicate connector '{name}'")
                 seen.add(name)
