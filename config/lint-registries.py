@@ -12,8 +12,17 @@ Checks, stdlib only, read-only (never modifies the registries):
     custom-skills/ copy is a symlink to it (no second copy to drift).
 
 Usage:
-  python3 lint-registries.py [--config DIR]
+  python3 lint-registries.py [--config DIR] [--require-machine-registries]
 Exit 0 iff zero failures; otherwise exit 1 and print a per-item failure list.
+
+agent-registry.json, skill-registry.json and tool-registry.json are
+machine registries: generated inventories of one live VM (agent briefs,
+skills and connector docs on that disk), deliberately not shipped in the
+public repo (playbook: while they do not exist, live disk is the source of
+truth). When absent they are reported as SKIP, never silently passed, and
+when present they are validated in full. --require-machine-registries
+turns an absent machine registry into a failure (live-VM strict mode).
+agent-reference-registry.json ships in the repo and is always required.
 
 Expected counts (2026-12-07 snapshot): 289 agents (284 briefs + 5 personas),
 21 supporting docs, 3426 skills, 224 connectors, 18 map routes. EXPECTED is
@@ -55,10 +64,20 @@ def resolve_path(path):
     return p if p.is_absolute() else Path.home() / p
 
 
-def load(config, name, failures):
+MACHINE_REGISTRIES = ("agent-registry.json", "skill-registry.json",
+                      "tool-registry.json")
+
+
+def load(config, name, failures, skips=None, required=True):
     p = config / name
     if not p.is_file():
-        failures.append(f"{name}: registry file missing: {p}")
+        if required:
+            failures.append(f"{name}: registry file missing: {p}")
+        elif skips is not None:
+            skips.append(f"{name}: machine registry not in this checkout "
+                         "(generated on the live VM, not shipped in the "
+                         "repo); pass --require-machine-registries to "
+                         "make its absence a failure")
         return None
     try:
         data = json.loads(p.read_text(encoding="utf-8"))
@@ -120,13 +139,20 @@ def main():
     parser = argparse.ArgumentParser(description="Lint the orchestra registries.")
     parser.add_argument("--config", default=str(DEFAULT_CONFIG),
                         help="config dir holding the registry JSONs")
+    parser.add_argument("--require-machine-registries", action="store_true",
+                        help="fail when a machine registry "
+                             "(agent/skill/tool) is absent instead of "
+                             "skipping it; use on the live VM")
     args = parser.parse_args()
     # --config is a caller-supplied CLI path: expand ~/ but keep relative
     # paths CWD-relative (only record paths anchor at $HOME).
     config = Path(args.config).expanduser()
     failures = []
+    skips = []
+    machine_required = args.require_machine_registries
 
-    agents = load(config, "agent-registry.json", failures)
+    agents = load(config, "agent-registry.json", failures, skips,
+                  required=machine_required)
     if agents is not None:
         recs = check_records(agents, "agent-registry.json", "records",
                              AGENT_REQUIRED, "brief_path", failures)
@@ -167,7 +193,8 @@ def main():
                 failures.append(f"agent-reference-registry.json: {rec.get('agent_id')}: "
                                 "never_spawn must be true")
 
-    skills = load(config, "skill-registry.json", failures)
+    skills = load(config, "skill-registry.json", failures, skips,
+                  required=machine_required)
     if skills is not None:
         recs = check_records(skills, "skill-registry.json", "records",
                              SKILL_REQUIRED, "path", failures)
@@ -176,7 +203,8 @@ def main():
                 failures.append(f"skill-registry.json: {rec.get('name')}: "
                                 f"path is not a SKILL.md: {rec.get('path')}")
 
-    tools = load(config, "tool-registry.json", failures)
+    tools = load(config, "tool-registry.json", failures, skips,
+                  required=machine_required)
     if tools is not None:
         conns = tools.get("connectors")
         if not isinstance(conns, list):
@@ -220,25 +248,48 @@ def main():
             failures.append("tool-registry.json: tool_namespaces must list 25 namespaces")
 
     # Routing map: one canonical copy, symlink at the old location.
-    canonical = config / "skill-routing-map.yaml"
     legacy = Path.home() / "workspace" / "custom-skills" / "skill-routing-map.yaml"
-    if not canonical.is_file():
-        failures.append(f"skill-routing-map.yaml: canonical file missing: {canonical}")
-    if legacy.is_symlink():
-        if legacy.resolve() != canonical.resolve():
-            failures.append(f"skill-routing-map.yaml: legacy symlink points at "
-                            f"{legacy.resolve()}, not {canonical}")
-    elif legacy.exists():
-        failures.append("skill-routing-map.yaml: legacy copy at custom-skills/ is a "
-                        "real file, not a symlink — two copies can drift")
+    check_routing_map(config, legacy, failures)
 
+    for s in skips:
+        print(f"SKIP: {s}")
     if failures:
         print(f"FAIL: {len(failures)} failure(s)")
         for f in failures:
             print(f"  - {f}")
         return 1
-    print("PASS: all registries valid (0 failures)")
+    if skips:
+        print(f"PASS: shipped registries valid (0 failures, "
+              f"{len(skips)} machine registries skipped)")
+    else:
+        print("PASS: all registries valid (0 failures)")
     return 0
+
+
+def check_routing_map(config, legacy, failures):
+    """Canonical routing map in config/; the legacy custom-skills/ path
+    must be a symlink, never a second real copy. The symlink normally
+    points at the live VM's canonical copy, so when lint runs from a
+    replica checkout it resolves to a different path than this config/;
+    that is accepted only while the two files are byte-identical, so any
+    drift between replica and live still fails."""
+    canonical = config / "skill-routing-map.yaml"
+    if not canonical.is_file():
+        failures.append(f"skill-routing-map.yaml: canonical file missing: {canonical}")
+        return
+    if legacy.is_symlink():
+        target = legacy.resolve()
+        if target == canonical.resolve():
+            return
+        if target.name != "skill-routing-map.yaml" or not target.is_file():
+            failures.append(f"skill-routing-map.yaml: legacy symlink points at "
+                            f"{target}, not {canonical}")
+        elif target.read_bytes() != canonical.read_bytes():
+            failures.append(f"skill-routing-map.yaml: legacy symlink target "
+                            f"{target} has drifted from {canonical}")
+    elif legacy.exists():
+        failures.append("skill-routing-map.yaml: legacy copy at custom-skills/ is a "
+                        "real file, not a symlink — two copies can drift")
 
 
 if __name__ == "__main__":
