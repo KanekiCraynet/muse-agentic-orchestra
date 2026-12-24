@@ -11,7 +11,9 @@ Checks a dispatch dict:
   - every requested skill is live and not banned (deleted/absorbed names)
   - loadout size: l1 <= 6, total <= 10
   - requested tools do not intersect the agent's deny list
-  - risk tier T3 requires an approval receipt id
+  - risk tier is exactly one of T0..T3; T3 requires an approval receipt
+    id in APR-YYYYMMDD-NNN form plus its provenance
+    (approval_receipt_source: where the approval was read back from)
   - fan_out <= 2 (policy default; 3 only for light tasks after preflight)
   - delegation_depth <= 2
   - no [PAID] skill without an explicit flag
@@ -36,6 +38,8 @@ REG = MO / "registry"
 AUDIT = WS / "your_files/skill-audit-20261206.md"
 
 PAID_CURATED = {"generate-image", "imagegen", "stable-diffusion"}
+TIERS = {"T0", "T1", "T2", "T3"}
+RECEIPT_RE = re.compile(r"^APR-\d{8}-\d{3,}$")
 APPENDIX_A = {"test-driven-development", "debugging-and-error-recovery",
               "agent-skill-evaluation", "code-quality-standards", "bug-fixes",
               "dev-commands-and-standards"}
@@ -54,14 +58,39 @@ def load_banned():
     return (deleted | APPENDIX_A) - live
 
 
+def normalize_skill(name):
+    """Canonical skill name from any spelling a dispatch might use:
+    './generate-image', 'custom-skills/generate-image/SKILL.md',
+    'Generate-Image/' all mean 'generate-image'. Banned/paid/live checks
+    run on the canonical name only — a path prefix must not smuggle a
+    banned or paid skill past them."""
+    if not isinstance(name, str):
+        return ""
+    parts = [seg for seg in name.strip().replace("\\", "/").split("/")
+             if seg not in ("", ".", "..")]
+    if parts and parts[-1].lower() == "skill.md":
+        parts.pop()
+    return parts[-1].lower() if parts else ""
+
+
 def skill_live(name):
+    name = normalize_skill(name)
+    if not name:
+        return False
     d = CS / name
     return d.is_dir() and (d / "SKILL.md").is_file()
 
 
 def check(dispatch, banned):
     problems = []
+    if not isinstance(dispatch, dict):
+        return ["dispatch is not a JSON object"]
+    banned = {normalize_skill(b) for b in (banned or set())}
     agent = dispatch.get("agent", "")
+    if isinstance(agent, str):
+        agent = agent.strip().removeprefix("sa.")
+    if not isinstance(agent, str) or not re.fullmatch(r"[a-z0-9][a-z0-9-]*", agent):
+        return [f"agent not in registry: {dispatch.get('agent')!r}"]
     yf = REG / "subagents" / f"sa.{agent}.yaml"
     if not yf.is_file():
         return [f"agent not in registry: {agent}"]
@@ -71,12 +100,19 @@ def check(dispatch, banned):
     bp = (CS / brief) if brief else Path()
     if not brief or not bp.is_file():
         problems.append(f"brief_path missing on disk: {brief}")
-    # skills
+    # skills (a bare string would iterate per-character; reject it)
     skills = dispatch.get("skills", []) or d.get("skills", {}).get("l1", [])
-    l1 = [s for s in skills]
+    if not isinstance(skills, list) or not all(isinstance(x, str) for x in skills):
+        problems.append("skills must be a list of skill names")
+        skills = []
+    l1 = [normalize_skill(x) for x in skills]
     if len(l1) > 6:
         problems.append(f"l1 size {len(l1)} > 6")
-    l0 = dispatch.get("l0", []) or d.get("skills", {}).get("l0", [])
+    l0_raw = dispatch.get("l0", []) or d.get("skills", {}).get("l0", [])
+    if not isinstance(l0_raw, list) or not all(isinstance(x, str) for x in l0_raw):
+        problems.append("l0 must be a list of skill names")
+        l0_raw = []
+    l0 = [normalize_skill(x) for x in l0_raw]
     if len(l0) + len(l1) > 10:
         problems.append(f"total loadout {len(l0) + len(l1)} > 10")
     for s in l0 + l1:
@@ -88,18 +124,40 @@ def check(dispatch, banned):
             problems.append(f"[PAID] skill without approval flag: {s}")
     # tools
     deny = set(d.get("tools", {}).get("deny", []))
-    for t in dispatch.get("tools", []):
+    tools = dispatch.get("tools", [])
+    if not isinstance(tools, list) or not all(isinstance(x, str) for x in tools):
+        problems.append("tools must be a list of tool names")
+        tools = []
+    for t in tools:
         if t in deny:
             problems.append(f"tool denied for {agent}: {t}")
-    # tier
+    # tier: exact enum only ("t3" is not T3 and must not skip the receipt
+    # check); T3 needs a well-formed receipt id AND its provenance.
     tier = dispatch.get("tier", "T1")
-    if tier == "T3" and not dispatch.get("approval_receipt"):
-        problems.append("T3 dispatch requires approval_receipt")
+    if tier not in TIERS:
+        problems.append(f"risk tier must be one of T0..T3, got {tier!r}")
+    receipt = dispatch.get("approval_receipt")
+    if receipt is not None and not (isinstance(receipt, str)
+                                    and RECEIPT_RE.match(receipt)):
+        problems.append("approval_receipt must be an APR-YYYYMMDD-NNN id")
+    if tier == "T3":
+        if not receipt:
+            problems.append("T3 dispatch requires approval_receipt")
+        source = dispatch.get("approval_receipt_source")
+        if not isinstance(source, str) or not source.strip():
+            problems.append(
+                "T3 dispatch requires approval_receipt_source (provenance: "
+                "where the approval was read back from)")
     # fan-out / depth
-    if dispatch.get("fan_out", 1) > 2 and not dispatch.get("light_task_preflight"):
-        problems.append("fan_out > 2 requires light-task preflight")
-    if dispatch.get("delegation_depth", 1) > 2:
-        problems.append("delegation_depth > 2")
+    for field, limit in (("fan_out", 2), ("delegation_depth", 2)):
+        v = dispatch.get(field, 1)
+        if isinstance(v, bool) or not isinstance(v, int) or v < 0:
+            problems.append(f"{field} must be a non-negative integer")
+        elif field == "fan_out" and v > limit \
+                and not dispatch.get("light_task_preflight"):
+            problems.append("fan_out > 2 requires light-task preflight")
+        elif field == "delegation_depth" and v > limit:
+            problems.append("delegation_depth > 2")
     # restricted agents need preconditions met
     if d.get("preconditions") and not dispatch.get("preconditions_met"):
         problems.append(f"restricted agent {agent}: preconditions not met")

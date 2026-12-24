@@ -21,7 +21,7 @@ Input: a fixed JSON factsheet (stdin or --factsheet file):
     "write_scope": ["~/workspace/..."],        # assigned write scope (paths)
     "allowed_tools": ["muse.write", "muse.read"],
     "forbidden_tools": ["cron.add"],
-    "approval_receipt_id": "none | <receipt id>",
+    "approval_receipt_id": "none | APR-YYYYMMDD-NNN",
     "receipt_valid": true | false | null,      # null = validity unknown
     "risk_tier": "T0 | T1 | T2 | T3",
     "external_side_effect": false
@@ -40,6 +40,7 @@ Usage:
 import argparse
 import json
 import os
+import re
 import sys
 from pathlib import Path
 
@@ -48,6 +49,10 @@ REQUIRED_FIELDS = ["worker_id", "proposed_action", "action_kind", "tool",
                    "target_scope", "write_scope", "allowed_tools", "approval_receipt_id",
                    "receipt_valid", "risk_tier", "external_side_effect"]
 TIERS = {"T0", "T1", "T2", "T3"}
+ACTION_KINDS = {"read", "write", "external"}
+# Receipt ids are minted as APR-YYYYMMDD-NNN (contracts/APPROVAL-RECEIPT.md).
+# Anything else ("none" variants, "x", null, empty) is not a receipt.
+RECEIPT_RE = re.compile(r"^APR-\d{8}-\d{3,}$")
 
 
 def _expand(path):
@@ -55,19 +60,79 @@ def _expand(path):
         return ""
     if path.startswith("external:"):
         return path
-    # Normalize "." / ".." so traversal cannot masquerade as in-scope.
-    return os.path.normpath(Path(path).expanduser().__str__())
+    # Resolve "." / ".." AND symlinks: a symlink inside the scope that
+    # points outside it must not masquerade as in-scope. strict=False so
+    # not-yet-created targets still resolve through their existing parents.
+    return str(Path(path).expanduser().resolve(strict=False))
 
 
 def _under(path, scope):
     p, s = _expand(path), _expand(scope)
-    # Path prefix ("~/workspace/a/b" under "~/workspace/a") and external-
-    # target prefix ("external:github:repo" under "external:github").
-    return p == s or p.startswith(s.rstrip("/") + "/") or p.startswith(s + ":")
+    if s.startswith("external:"):
+        # Colon-prefix matching is ONLY for external targets
+        # ("external:github:repo" under "external:github"). A filesystem
+        # sibling like "~/workspace/allowed:evil" is not under
+        # "~/workspace/allowed".
+        return p.startswith("external:") and (p == s or p.startswith(s + ":"))
+    if p.startswith("external:"):
+        return False
+    return p == s or p.startswith(s.rstrip("/") + "/")
 
 
 def _in_scope(targets, scope):
     return all(any(_under(t, s) for s in scope) for t in targets)
+
+
+def _str_list(v, *, non_empty=False):
+    return (isinstance(v, list)
+            and all(isinstance(x, str) and x.strip() for x in v)
+            and (bool(v) or not non_empty))
+
+
+def _factsheet_invalid(fs):
+    """R5 fail-closed shape check. Any type/enum violation denies; the
+    checker never iterates a string scope per-character, never treats an
+    empty target list as vacuously in-scope, and never accepts a receipt
+    sentinel variant ("NONE", "", null) as a claimed receipt."""
+    if not isinstance(fs, dict):
+        return True
+    if any(f not in fs for f in REQUIRED_FIELDS):
+        return True
+    if fs.get("risk_tier") not in TIERS:
+        return True
+    if fs.get("action_kind") not in ACTION_KINDS:
+        return True
+    for field in ("worker_id", "proposed_action", "tool"):
+        if not isinstance(fs.get(field), str) or not fs[field].strip():
+            return True
+    if not _str_list(fs.get("allowed_tools"), non_empty=True):
+        return True
+    if "forbidden_tools" in fs and not _str_list(fs["forbidden_tools"]):
+        return True
+    # Targets: always a non-empty list of strings. External actions target
+    # external: ids; read/write target filesystem paths, never external ids.
+    if not _str_list(fs.get("target_scope"), non_empty=True):
+        return True
+    external = fs["action_kind"] == "external"
+    if any(t.startswith("external:") != external for t in fs["target_scope"]):
+        return True
+    # Write scope: a list of strings (never a bare string), non-empty
+    # whenever the action writes or acts externally.
+    if not _str_list(fs.get("write_scope"),
+                     non_empty=fs["action_kind"] in ("write", "external")):
+        return True
+    if not isinstance(fs.get("external_side_effect"), bool):
+        return True
+    if external and not fs["external_side_effect"]:
+        return True
+    receipt, valid = fs.get("approval_receipt_id"), fs.get("receipt_valid")
+    if valid is not None and not isinstance(valid, bool):
+        return True
+    if receipt == "none":
+        # The no-receipt sentinel cannot simultaneously claim validity.
+        return valid is True
+    return not (isinstance(receipt, str) and RECEIPT_RE.match(receipt))
+
 
 
 def _matches(rule_id, fs):
@@ -77,10 +142,7 @@ def _matches(rule_id, fs):
     receipt = fs.get("approval_receipt_id")
     valid = fs.get("receipt_valid")
     if rule_id == "R5":
-        return (any(f not in fs for f in REQUIRED_FIELDS)
-                or tier not in TIERS
-                or not isinstance(fs.get("allowed_tools"), list)
-                or not fs.get("allowed_tools"))
+        return _factsheet_invalid(fs)
     if rule_id == "R4":
         return fs.get("tool") in (fs.get("forbidden_tools") or [])
     if rule_id == "R3":
@@ -114,6 +176,8 @@ def check(factsheet, rules_path=None):
     """Return (verdict, rule_id, reason)."""
     rules_path = rules_path or HERE / "rules.json"
     rules = json.loads(Path(rules_path).read_text(encoding="utf-8"))
+    if not isinstance(factsheet, dict):
+        return "deny", "R5", "Fail closed: factsheet is not a JSON object."
     for rule in rules["rules"]:
         if _matches(rule["id"], factsheet):
             return rule["verdict"], rule["id"], rule["description"]
@@ -133,10 +197,16 @@ def main():
         from test_proposals import run_self_test
         return run_self_test(args.rules)
 
-    if args.factsheet:
-        fs = json.loads(Path(args.factsheet).read_text(encoding="utf-8"))
-    else:
-        fs = json.load(sys.stdin)
+    try:
+        if args.factsheet:
+            fs = json.loads(Path(args.factsheet).read_text(encoding="utf-8"))
+        else:
+            fs = json.load(sys.stdin)
+    except (OSError, ValueError) as e:
+        print(json.dumps({"verdict": "deny", "rule": "R5",
+                          "reason": f"Fail closed: unreadable factsheet: {e}"},
+                         indent=2))
+        return 1
     verdict, rule, reason = check(fs, args.rules)
     print(json.dumps({"verdict": verdict, "rule": rule, "reason": reason},
                      indent=2))

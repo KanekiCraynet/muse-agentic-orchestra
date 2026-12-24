@@ -16,7 +16,14 @@ Usage:
 Exit 0 iff zero failures; otherwise exit 1 and print a per-item failure list.
 
 Expected counts (2026-12-07 snapshot): 289 agents (284 briefs + 5 personas),
-21 supporting docs, 3426 skills, 224 connectors, 18 map routes.
+21 supporting docs, 3426 skills, 224 connectors, 18 map routes. EXPECTED is
+enforced: a registry that shrinks together with its declared count still
+fails until EXPECTED is deliberately updated in the same change.
+Malformed registries (invalid JSON, JSON that is not an object, non-object
+records) are structured failures, never tracebacks. Record paths expand
+~/ and resolve relative paths against $HOME (the registries store
+home-relative paths like workspace/custom-skills/...), never against the
+caller's CWD.
 """
 import argparse
 import json
@@ -42,19 +49,34 @@ EXPECTED = {
 }
 
 
+def resolve_path(path):
+    """Expand ~/ and anchor relative paths at $HOME, not the CWD."""
+    p = Path(path).expanduser()
+    return p if p.is_absolute() else Path.home() / p
+
+
 def load(config, name, failures):
     p = config / name
     if not p.is_file():
         failures.append(f"{name}: registry file missing: {p}")
         return None
     try:
-        return json.loads(p.read_text(encoding="utf-8"))
-    except (ValueError, UnicodeDecodeError) as exc:
+        data = json.loads(p.read_text(encoding="utf-8"))
+    except (OSError, ValueError, UnicodeDecodeError) as exc:
         failures.append(f"{name}: invalid JSON: {exc}")
         return None
+    if not isinstance(data, dict):
+        failures.append(f"{name}: registry JSON is not an object "
+                        f"(got {type(data).__name__})")
+        return None
+    return data
 
 
 def check_records(data, name, key, required, path_field, failures):
+    if not isinstance(data, dict):
+        failures.append(f"{name}: registry JSON is not an object "
+                        f"(got {type(data).__name__})")
+        return []
     records = data.get(key)
     if not isinstance(records, list):
         failures.append(f"{name}: missing or non-list '{key}'")
@@ -62,9 +84,17 @@ def check_records(data, name, key, required, path_field, failures):
     if data.get("count") != len(records):
         failures.append(
             f"{name}: declared count {data.get('count')} != records {len(records)}")
+    expected = EXPECTED.get(name)
+    if expected is not None and len(records) != expected:
+        failures.append(
+            f"{name}: {len(records)} records != expected {expected} "
+            "(registry shrank/grew without updating EXPECTED)")
     seen = set()
     id_field = "agent_id" if "agent" in name else "name"
     for i, rec in enumerate(records):
+        if not isinstance(rec, dict):
+            failures.append(f"{name}: record #{i} is not an object")
+            continue
         rid = rec.get(id_field, f"#{i}")
         if rid in seen:
             failures.append(f"{name}: duplicate {id_field} '{rid}'")
@@ -74,7 +104,7 @@ def check_records(data, name, key, required, path_field, failures):
                 failures.append(f"{name}: {rid}: missing required field '{field}'")
         path = rec.get(path_field)
         if path_field and path:
-            if not Path(path).is_file():
+            if not isinstance(path, str) or not resolve_path(path).is_file():
                 failures.append(f"{name}: {rid}: path missing on disk: {path}")
         elif path_field:
             failures.append(f"{name}: {rid}: no '{path_field}' value")
@@ -86,7 +116,7 @@ def main():
     parser.add_argument("--config", default=str(DEFAULT_CONFIG),
                         help="config dir holding the registry JSONs")
     args = parser.parse_args()
-    config = Path(args.config)
+    config = resolve_path(args.config)
     failures = []
 
     agents = load(config, "agent-registry.json", failures)
@@ -148,8 +178,16 @@ def main():
             if tools.get("count") != len(conns):
                 failures.append(f"tool-registry.json: declared count "
                                 f"{tools.get('count')} != connectors {len(conns)}")
+            if len(conns) != EXPECTED["tool-registry.json"]:
+                failures.append(f"tool-registry.json: {len(conns)} connectors "
+                                f"!= expected {EXPECTED['tool-registry.json']} "
+                                "(registry shrank/grew without updating EXPECTED)")
             seen = set()
             for conn in conns:
+                if not isinstance(conn, dict):
+                    failures.append("tool-registry.json: connector record "
+                                    "is not an object")
+                    continue
                 name = conn.get("name", "?")
                 if name in seen:
                     failures.append(f"tool-registry.json: duplicate connector '{name}'")
@@ -159,7 +197,8 @@ def main():
                         failures.append(f"tool-registry.json: {name}: "
                                         f"missing required field '{field}'")
                 doc = conn.get("doc_path")
-                if doc and not Path(doc).is_file():
+                if doc and (not isinstance(doc, str)
+                            or not resolve_path(doc).is_file()):
                     failures.append(f"tool-registry.json: {name}: doc missing: {doc}")
                 if conn.get("verified_status") not in (
                         "verified", "degraded", "unverified"):

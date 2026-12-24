@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Redaction suite for runs/log-writer.py (P4 fix C7).
+"""Redaction suite for tools/log_writer.py (P4 fix C7).
 
 Counting rule (fixed 7 Dec 2026): evidence = number of test METHODS passing
 (15 here). The earlier "30/30" figure counted key-pattern + value-scan
@@ -8,17 +8,16 @@ assertions separately and is superseded.
 Run: python3 -m unittest test_redaction -v  (from tools/)
 15 tests; standard library only; no network, no credentials.
 """
-import importlib.util
 import json
 import sys
 import tempfile
 import unittest
 from pathlib import Path
 
-LW = Path.home() / "workspace/muse-orchestra/runs/log-writer.py"
-spec = importlib.util.spec_from_file_location("log_writer", LW)
-log_writer = importlib.util.module_from_spec(spec)
-spec.loader.exec_module(log_writer)
+# Self-contained: the module under test ships in this repo, next to the
+# suite. No path outside the clone is read at import time.
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import log_writer  # noqa: E402
 
 BASE = {
     "run_id": "run-20261207-blueprint-v2-1",

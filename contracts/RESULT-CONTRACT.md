@@ -20,6 +20,7 @@ Setiap worker mengembalikan hasil dalam format ini. Bukan aliran catatan terbuka
 - <what was checked>: <mechanical | judge | human> — <how>   # (C10)
 
 ## SOP evidence (A2)
+- N1R (brief sidecar): <sidecar path, e.g. brief.md.sha256.json | n/a — brief predates spawn_brief.py (graph < 1.2.0)>
 - N1 (brief): <rendered brief path>
 - N2 (write scope): <files-changed list + write_scope>
 - N3 (sources/C8): <Sources section>
@@ -28,6 +29,7 @@ Setiap worker mengembalikan hasil dalam format ini. Bukan aliran catatan terbuka
 - N6 (policy check): <policy-check record | n/a — no T3/external proposal>
 - N7 (checkpoint): <checkpoint path | n/a — no pause point hit, status complete>
 - N8: judge — <parent note>
+- N9 (D5 re-run): <re-run record naming actor, both verdicts, log head hash | n/a — no security_gate decision on this spawn>
 
 ## Post-mortem (A6 — parent-written only; the failing worker never writes this)
 - What the worker did: <observed, 1 line>
@@ -76,8 +78,8 @@ Setiap worker mengembalikan hasil dalam format ini. Bukan aliran catatan terbuka
 
 ## Aturan SOP evidence (A2)
 
-- Setiap mechanical node (N1–N7) wajib membawa pointer bukti yang tidak kosong. Pointer kosong/hilang = node itu FAIL.
-- Parent menjalankan `sop-graph/run_verifiers.py` atas result packet SEBELUM menerima hasil; ACCEPT hanya bila N1–N7 semua lulus dan N8 membawa catatan judge.
+- Setiap mechanical node (N1–N7, N9, N1R — graph v1.2.0) wajib membawa pointer bukti berbentuk sah: `<path>` / `<path>:<section>` yang bisa dibuka parent, atau `n/a — <alasan>` hanya untuk node yang kondisinya memang tidak berlaku (N6/N7/N9/N1R). Pointer kosong, hilang, atau sampah (mis. `x`) = node itu FAIL.
+- Parent menjalankan `sop-graph/run_verifiers.py` atas result packet SEBELUM menerima hasil; ACCEPT hanya bila N1–N7, N9, dan N1R semua lulus (mechanical) DAN N8 membawa catatan `judge — <note>`. Tanpa catatan judge N8 hasilnya REJECT, bukan ACCEPT. Catatan judge tidak pernah menaikkan mechanical fail menjadi pass (false-green dilarang).
 - Graph: `sop-graph/spawn-review-graph.json`; verifier: `sop-graph/verifiers/`. Langkah tanpa pemeriksaan mechanical memakai label `judge` secara jujur di N8 — bukan dipaksakan menjadi mechanical.
 
 ## Aturan post-mortem (A6)
