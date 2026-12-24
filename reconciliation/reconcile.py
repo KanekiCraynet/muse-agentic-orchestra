@@ -230,7 +230,6 @@ def log_events_mentioning(path_rel: str) -> list:
     if not DEFAULT_LOG.is_file():
         return hits
     needle = path_rel
-    short = Path(path_rel).name
     try:
         for line in DEFAULT_LOG.read_text(encoding="utf-8").splitlines():
             if not line.strip():
@@ -240,7 +239,7 @@ def log_events_mentioning(path_rel: str) -> list:
             except json.JSONDecodeError:
                 continue
             hay = json.dumps(ev, ensure_ascii=False)
-            if needle in hay or short in hay:
+            if needle in hay:
                 hits.append({"seq": ev.get("seq"), "actor": ev.get("actor"),
                              "kind": ev.get("kind"), "fact_id": ev.get("fact_id")})
     except OSError:
@@ -366,6 +365,7 @@ def do_check(manifest_path: Path, snapshot_path: Path,
     counts = check_counts(snapshot, live, replay)
     n_file_drift = len(files["changed"]) + len(files["missing"])
     n_count_drift = sum(1 for r in counts["compared"] if r["status"] != "match")
+    n_replay_failed = 1 if replay.get("status") == "check-failed" else 0
     report = {
         "job": "B3/B8 weekly bounded-drift reconciliation",
         "run_at": time.strftime("%Y-%m-%dT%H:%M:%S%z"),
@@ -379,8 +379,9 @@ def do_check(manifest_path: Path, snapshot_path: Path,
             "files_unsettled_not_counted_as_drift": len(files["unsettled"]),
             "files_ok": files["ok"],
             "count_discrepancies": n_count_drift,
-            "total_drift_items": n_file_drift + n_count_drift,
-            "verdict": "DRIFT" if (n_file_drift + n_count_drift) else "ZERO DRIFT",
+            "replay_check_failed": bool(n_replay_failed),
+            "total_drift_items": n_file_drift + n_count_drift + n_replay_failed,
+            "verdict": "DRIFT" if (n_file_drift + n_count_drift + n_replay_failed) else "ZERO DRIFT",
         },
         "note": "Drift is REPORTED, never auto-fixed. Re-hash (reconcile.py "
                 "--init-manifest / check-manifest.py --init) only after the "
@@ -390,7 +391,7 @@ def do_check(manifest_path: Path, snapshot_path: Path,
         report_path.parent.mkdir(parents=True, exist_ok=True)
         report_path.write_text(json.dumps(report, indent=2, ensure_ascii=False) + "\n",
                                encoding="utf-8")
-    return report, (1 if (n_file_drift + n_count_drift) else 0)
+    return report, (1 if (n_file_drift + n_count_drift + n_replay_failed) else 0)
 
 
 def do_update_snapshot(snapshot_path: Path, live: dict, replay: dict,

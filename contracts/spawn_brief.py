@@ -65,7 +65,15 @@ def main(argv=None):
     out = Path(args.out)
     sidecar = Path(args.sidecar) if args.sidecar else Path(str(out) + ".sha256.json")
 
+    def _remove_stale():
+        for stale in (out, sidecar):
+            try:
+                stale.unlink()
+            except OSError:
+                pass
+
     if not RENDERER.is_file():
+        _remove_stale()
         print(f"FAIL: renderer missing: {RENDERER}", file=sys.stderr)
         return 1
 
@@ -76,11 +84,14 @@ def main(argv=None):
             [sys.executable, str(RENDERER), "--card", args.card, "--task", args.task],
             capture_output=True, text=True)
     except OSError as e:
+        _remove_stale()
         print(f"FAIL: cannot run renderer: {e}", file=sys.stderr)
         return 1
 
     if proc.returncode != 0:
-        # Fail closed: propagate the renderer's refusal verbatim, write nothing.
+        # Fail closed: propagate refusal, remove any stale brief/sidecar pair
+        # so it cannot be mistaken for a current render.
+        _remove_stale()
         sys.stderr.write(proc.stderr)
         if proc.stdout:
             sys.stdout.write(proc.stdout)
@@ -90,6 +101,7 @@ def main(argv=None):
     try:
         task_id = json.loads(Path(args.task).read_text()).get("task_id")
     except (OSError, json.JSONDecodeError) as e:
+        _remove_stale()
         print(f"FAIL: cannot re-read task JSON for sidecar: {e}", file=sys.stderr)
         return 1
 

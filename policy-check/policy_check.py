@@ -39,12 +39,13 @@ Usage:
 """
 import argparse
 import json
+import os
 import sys
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 REQUIRED_FIELDS = ["worker_id", "proposed_action", "action_kind", "tool",
-                   "target_scope", "write_scope", "approval_receipt_id",
+                   "target_scope", "write_scope", "allowed_tools", "approval_receipt_id",
                    "receipt_valid", "risk_tier", "external_side_effect"]
 TIERS = {"T0", "T1", "T2", "T3"}
 
@@ -52,7 +53,10 @@ TIERS = {"T0", "T1", "T2", "T3"}
 def _expand(path):
     if not isinstance(path, str):
         return ""
-    return Path(path).expanduser().__str__()
+    if path.startswith("external:"):
+        return path
+    # Normalize "." / ".." so traversal cannot masquerade as in-scope.
+    return os.path.normpath(Path(path).expanduser().__str__())
 
 
 def _under(path, scope):
@@ -74,7 +78,9 @@ def _matches(rule_id, fs):
     valid = fs.get("receipt_valid")
     if rule_id == "R5":
         return (any(f not in fs for f in REQUIRED_FIELDS)
-                or tier not in TIERS)
+                or tier not in TIERS
+                or not isinstance(fs.get("allowed_tools"), list)
+                or not fs.get("allowed_tools"))
     if rule_id == "R4":
         return fs.get("tool") in (fs.get("forbidden_tools") or [])
     if rule_id == "R3":
@@ -91,16 +97,16 @@ def _matches(rule_id, fs):
         return (tier == "T3" and valid is True
                 and _in_scope(fs.get("target_scope") or [],
                               fs.get("write_scope") or [])
-                and (not fs.get("allowed_tools")
-                     or fs.get("tool") in fs["allowed_tools"]))
+                and bool(fs.get("allowed_tools"))
+                and fs.get("tool") in fs["allowed_tools"])
     if rule_id == "R7":
         return (tier in ("T0", "T1", "T2")
                 and not fs.get("external_side_effect")
                 and (fs.get("action_kind") != "write"
                      or _in_scope(fs.get("target_scope") or [],
                                   fs.get("write_scope") or []))
-                and (not fs.get("allowed_tools")
-                     or fs.get("tool") in fs["allowed_tools"]))
+                and bool(fs.get("allowed_tools"))
+                and fs.get("tool") in fs["allowed_tools"])
     return False
 
 
