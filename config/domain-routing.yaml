@@ -1,0 +1,304 @@
+# Domain routing — Muse Agentic Orchestra v1.0 (adopsi 7 Des 2026)
+# Sumber: blueprint §4 + §15, diadaptasi ke nama agent/skill LIVE.
+# Verifikasi 7 Des 2026: setiap brief_path di bawah diperiksa dengan
+# `test -f` dari ~/workspace/custom-skills dan setiap skill dengan
+# `test -f <skill>/SKILL.md`. Hasil: 138/139 OK — the 1 non-OK item is the
+# marketing-analyst substitution documented below (blueprint §4.4 names it as
+# a measurement agent; no such brief exists; replaced by support-analytics-reporter).
+# Count is the 7 Dec 2026 snapshot; later edits may change the total.
+# SATU SUBSTITUSI (tercatat): blueprint §4.4 mencantumkan `marketing-analyst`
+# sebagai agent measurement — nama itu TIDAK ADA sebagai brief agent; yang live
+# adalah SKILL `marketing-analyst`. Peran measurement digantikan oleh agent
+# `support-analytics-reporter` (brief terverifikasi); skill `marketing-analyst`
+# tetap tercantum sebagai skill yang dapat dimuat worker tersebut.
+# Base path brief: ~/workspace/custom-skills/
+# Matcher leksikal (P4-A): normalisasi '_'→' ' pada trigger sebelum mencocokkan,
+# agar trigger multi-kata (threat_model, stock_research, ...) cocok dengan prosa
+# berspasi. Aturan tie-break multi-hit (keputusan verifikasi 7 Des 2026):
+# most-hits-wins — domain dengan trigger cocok terbanyak menang; bila seri,
+# koordinator memutuskan dari penilaian semantik, bukan dari urutan file.
+# Matcher round 2 (9 Des 2026, perbaikan H2-03/H2-10 — L-031): pencocokan
+# TOKEN-SEQUENCE, bukan substring mentah. Normalisasi: lowercase, '_'→' ',
+# '-'→' '; teks dan trigger di-tokenisasi ([a-z0-9]+); trigger cocok bila
+# urutan katanya muncul berurutan di token teks, tiap kata cocok persis, atau
+# jamak (+s/+es), atau — hanya kata trigger >= 5 huruf — sebagai awalan token
+# (model→modeling). Ini menutup substring-di-dalam-kata (api di rapid, versi
+# di diversifikasi) tanpa memutus 'threat model' vs 'threat modeling' atau
+# 'unit test' vs 'unit tests'.
+# Bare 'api' DIHAPUS sebagai trigger software (round 2): kata 'api' saja tidak
+# membawa sinyal domain — menyebut kata bukan mengerjakan domain. Word-boundary
+# saja TIDAK memperbaiki H2-10 ('Apa arti singkatan API?') karena pertanyaannya
+# memang mengandung kata API; dan H2-03 (API key bocor) salah rute ke software
+# karena 'api' saja. Pengganti: konteks multi-kata — software: rest api,
+# api endpoint, api design, api integration; security: api key. Trade-off:
+# tugas yang hanya menyebut 'perbaiki API' tanpa trigger lain kini miss dan
+# jatuh ke penilaian koordinator; itu disengaja — auto-routing tetap OFF,
+# trigger hanya alat bantu routing koordinator, bukan dispatch otonom.
+# Matcher round 3 (9 Des 2026, perbaikan H3-01/H3-03/H3-05/H3-10 — L-032):
+# bare 'build' DIHAPUS seperti 'api' (kata-kerja generik salah merutekan dua
+# arah: H3-03 'before we build it' → software, H3-10 'Build me a game' →
+# software). Pengganti: konteks multi-kata — 'build release' (frasa yang
+# dipakai H-02), 'build failed', 'build error' (0 hit di 43 kasus, pasangan
+# konteks-gagal dari H-02 'build ... gagal'; 'build script'/'build log'
+# DITOLAK: 0 hit + permukaan generik). Audit kata generik lain (43 kasus):
+# 'feature' DIHAPUS (0 hit + prefix-rule cocok 'featured') diganti 'feature
+# request'; 'report' DIHAPUS dari documentation_ops (0 hit + pemakaian kata
+# kerja 'report' di domain mana pun + prefix 'reporting'); DIPERTAHANKAN:
+# 'bug' (0 tabrakan, permukaan sempit), 'workflow' (mengenai H-02, penopang
+# setelah 'build' dihapus), 'paper' (mengenai H2-06), 'network' (kata subjek
+# domain). Trigger baru round 3: software 'bayar' (padanan Indonesia dari
+# 'payment'), 'cari penyebab', 'tombol bayar' (H3-01); security 'security'
+# (nama domainnya sendiri, seperti 'seo'/'linux') + 'security weakness'
+# (H3-03); finance 'share price', 'ihsg', 'price movement' (H3-05).
+# DITOLAK dengan alasan tercatat: 'perbaiki' (4 tabrakan terukur: RTC-001,
+# H-05, H-N1, H2-11), 'perbaiki kode' (0 hit — 'kodenya' != 'kode', trigger
+# 4 huruf tanpa toleransi awalan), 'error'/'kasir'/'login flow'/'stock'/
+# 'bbca'/'index' (generik / spesifik-instans / ambigu). Matcher KANONIS kini
+# di tools/routing-matcher/routing_matcher.py (satu salinan; semantik sama
+# dengan round 2 — relokasi saja). Sisa risiko: pertanyaan T0 'Apa itu
+# REST API?' / 'What is computer security?' masih mengenai trigger
+# multi-kata/nama-domain — koordinator adalah backstop; auto-routing OFF.
+
+version: "1.0"
+brief_base: "~/workspace/custom-skills/"
+skill_base: "~/workspace/custom-skills/"
+
+routing:
+  software:
+    domain: "Software Engineering & Product Delivery"
+    triggers: [laravel, php, mysql, website, bug, refactor, wordpress, merge pr, package.json, workflow, unit test, regression test, checkout, payment, rest api, api endpoint, api design, api integration, build release, build failed, build error, feature request, bayar, cari penyebab, tombol bayar]
+    lead:
+      id: engineering-software-architect
+      brief_path: "agency-agents-repo/engineering/engineering-software-architect.md"
+    workers:
+      - id: engineering-backend-architect
+        brief_path: "agency-agents-repo/engineering/engineering-backend-architect.md"
+      - id: engineering-senior-developer
+        brief_path: "agency-agents-repo/engineering/engineering-senior-developer.md"
+      - id: engineering-frontend-developer
+        brief_path: "agency-agents-repo/engineering/engineering-frontend-developer.md"
+      - id: design-ui-designer
+        brief_path: "agency-agents-repo/design/design-ui-designer.md"
+      - id: design-ux-architect
+        brief_path: "agency-agents-repo/design/design-ux-architect.md"
+      - id: engineering-database-optimizer
+        brief_path: "agency-agents-repo/engineering/engineering-database-optimizer.md"
+      - id: engineering-database-reliability-engineer
+        brief_path: "agency-agents-repo/engineering/engineering-database-reliability-engineer.md"
+      - id: engineering-devops-automator
+        brief_path: "agency-agents-repo/engineering/engineering-devops-automator.md"
+      - id: engineering-git-workflow-master
+        brief_path: "agency-agents-repo/engineering/engineering-git-workflow-master.md"
+      - id: engineering-sre
+        brief_path: "agency-agents-repo/engineering/engineering-sre.md"
+    qa:
+      - id: test-engineer
+        brief_path: "agent-skills/repo/agents/test-engineer.md"
+      - id: code-reviewer
+        brief_path: "agent-skills/repo/agents/code-reviewer.md"
+      - id: engineering-code-reviewer
+        brief_path: "agency-agents-repo/engineering/engineering-code-reviewer.md"
+    on_call:
+      - id: accessibility-auditor
+        brief_path: "agent-skills/repo/agents/accessibility-auditor.md"
+      - id: web-performance-auditor
+        brief_path: "agent-skills/repo/agents/web-performance-auditor.md"
+      - id: security-auditor
+        brief_path: "agent-skills/repo/agents/security-auditor.md"
+    skill_pack: [laravel-expert, mysql-pro, senior-backend, senior-frontend, api-and-interface-design, spec-driven-development, testing-skills, code-review-skills, frontend-skills, desain-skills, accessibility-skills, webapp-testing, web-performance, find-docs, verification-before-completion]
+
+  academic_nlp:
+    domain: "Academic Research, NLP, dan Thesis Engineering"
+    triggers: [skripsi, thesis, literature_review, transformer, fine_tuning, distillation, nlp, paper]
+    lead:
+      id: research-synthesist
+      brief_path: "agency-agents-repo/research/research-synthesist.md"
+    workers:
+      - id: academic-statistician
+        brief_path: "agency-agents-repo/academic/academic-statistician.md"
+      - id: engineering-ai-engineer
+        brief_path: "agency-agents-repo/engineering/engineering-ai-engineer.md"
+      - id: engineering-llm-post-training-engineer
+        brief_path: "agency-agents-repo/engineering/engineering-llm-post-training-engineer.md"
+      - id: engineering-data-engineer
+        brief_path: "agency-agents-repo/engineering/engineering-data-engineer.md"
+      - id: engineering-technical-writer
+        brief_path: "agency-agents-repo/engineering/engineering-technical-writer.md"
+      - id: specialized-document-generator
+        brief_path: "agency-agents-repo/specialized/specialized-document-generator.md"
+    qa:
+      - id: testing-evidence-collector
+        brief_path: "agency-agents-repo/testing/testing-evidence-collector.md"
+      - id: testing-reality-checker
+        brief_path: "agency-agents-repo/testing/testing-reality-checker.md"
+    skill_pack: [literature-review, academic-writing-skills, citation-management, research-lookup, source-verification, statistical-analysis, alterlab-statistical-analysis, alterlab-transformers, transformers, fine-tuning-frameworks-skills, knowledge-distillation, tokenizers, quantization, ml-paper-writing, jupyter-notebook, pandas-pro, scikit-learn]
+
+  security:
+    domain: "Cybersecurity & Authorized Testing"
+    triggers: [security_audit, vulnerability_assessment, pentest, bug_bounty, threat_model, keamanan, autentikasi, password, secret, credential, rotate, rotasi, exposed, terekspos, api key, putar, security, security weakness]
+    lead:
+      id: security-auditor
+      brief_path: "agent-skills/repo/agents/security-auditor.md"
+    authorization_required: true
+    authorization_note: "Dokumen UMKABA 28 Nov 2026 masih draf simulasi tanpa tanda tangan — BUKAN izin pengujian. Tanpa otorisasi efektif: perencanaan/threat modeling pasif saja."
+    workers:
+      - id: security-appsec-engineer
+        brief_path: "agency-agents-repo/security/security-appsec-engineer.md"
+      - id: security-architect
+        brief_path: "agency-agents-repo/security/security-architect.md"
+      - id: security-threat-intelligence-analyst
+        brief_path: "agency-agents-repo/security/security-threat-intelligence-analyst.md"
+      - id: security-threat-detection-engineer
+        brief_path: "agency-agents-repo/security/security-threat-detection-engineer.md"
+      - id: testing-api-tester
+        brief_path: "agency-agents-repo/testing/testing-api-tester.md"
+      - id: security-secrets-credential-engineer
+        brief_path: "agency-agents-repo/security/security-secrets-credential-engineer.md"
+      - id: engineering-identity-access-engineer
+        brief_path: "agency-agents-repo/engineering/engineering-identity-access-engineer.md"
+    qa:
+      - id: testing-evidence-collector
+        brief_path: "agency-agents-repo/testing/testing-evidence-collector.md"
+    skill_pack: [pentest-skills, ethical-hacking-methodology, pentest-checklist, security-threat-model, web-security-testing, api-security-best-practices, burp-suite-testing, codeql, secret-scanning, security-and-hardening]
+
+  seo_content:
+    domain: "SEO, Content, dan Digital Presence"
+    triggers: [seo, keyword_research, article, content_strategy, social_content, meta description, topical cluster, optimasi halaman]
+    lead:
+      id: marketing-content-creator
+      brief_path: "agency-agents-repo/marketing/marketing-content-creator.md"
+    workers:
+      - id: marketing-seo-specialist
+        brief_path: "agency-agents-repo/marketing/marketing-seo-specialist.md"
+      - id: marketing-agentic-search-optimizer
+        brief_path: "agency-agents-repo/marketing/marketing-agentic-search-optimizer.md"
+      - id: marketing-ai-citation-strategist
+        brief_path: "agency-agents-repo/marketing/marketing-ai-citation-strategist.md"
+      - id: marketing-social-media-strategist
+        brief_path: "agency-agents-repo/marketing/marketing-social-media-strategist.md"
+      - id: marketing-linkedin-content-creator
+        brief_path: "agency-agents-repo/marketing/marketing-linkedin-content-creator.md"
+      - id: design-brand-guardian
+        brief_path: "agency-agents-repo/design/design-brand-guardian.md"
+    qa:
+      - id: support-analytics-reporter
+        brief_path: "agency-agents-repo/support/support-analytics-reporter.md"
+        substitution_note: "Menggantikan `marketing-analyst` dari blueprint §4.4: nama itu adalah SKILL live, bukan brief agent. Skill `marketing-analyst` tetap dapat dimuat worker ini."
+      - id: testing-evidence-collector
+        brief_path: "agency-agents-repo/testing/testing-evidence-collector.md"
+    skill_pack: [seo-audit, seo-content-writer, programmatic-seo, keyword-deep-dive, local-seo-specialist, blog-factcheck, write-content, humanizer, antislop-copywriting, analytics-tracking, landing-page-conversion-audit, marketing-analyst]
+
+  finance_research:
+    domain: "Finance, Crypto, dan Market Research"
+    triggers: [stock_research, crypto_research, portfolio_analysis, backtest, analisis harga, staking, drawdown, saham, portofolio, share price, ihsg, price movement]
+    lead:
+      id: finance-investment-researcher
+      brief_path: "agency-agents-repo/finance/finance-investment-researcher.md"
+    transaction_execution: false
+    workers:
+      - id: finance-financial-analyst
+        brief_path: "agency-agents-repo/finance/finance-financial-analyst.md"
+      - id: finance-fpa-analyst
+        brief_path: "agency-agents-repo/finance/finance-fpa-analyst.md"
+      - id: academic-statistician
+        brief_path: "agency-agents-repo/academic/academic-statistician.md"
+      - id: engineering-data-engineer
+        brief_path: "agency-agents-repo/engineering/engineering-data-engineer.md"
+    qa:
+      - id: testing-reality-checker
+        brief_path: "agency-agents-repo/testing/testing-reality-checker.md"
+    skill_pack: [stock-analysis, alterlab-timesfm, alterlab-statistical-analysis, exploratory-data-analysis, pandas-pro, scikit-learn, data-visualization, market-research-reports]
+
+  linux_android:
+    domain: "Linux, Network, Android, dan Device Troubleshooting"
+    triggers: [linux, ubuntu, network, android, mobile_build, device_debug, router, download mode, fastboot, firmware, bootloop]
+    lead_note: "Lead dipilih sesuai jenis tugas: engineering-mobile-app-builder (mobile/Android) atau engineering-network-engineer (jaringan). DOCUMENTED EXCEPTION to the single-lead rule (AGENTS.md §1: one accountable lead per task — here the lead is chosen per task type, never both at once; forcing a single lead would be wrong). No `lead:`/`qa:` key on this domain by design."
+    leads:
+      - id: engineering-mobile-app-builder
+        brief_path: "agency-agents-repo/engineering/engineering-mobile-app-builder.md"
+      - id: engineering-network-engineer
+        brief_path: "agency-agents-repo/engineering/engineering-network-engineer.md"
+    workers:
+      - id: support-infrastructure-maintainer
+        brief_path: "agency-agents-repo/support/support-infrastructure-maintainer.md"
+      - id: terminal-integration-specialist
+        brief_path: "agency-agents-repo/spatial-computing/terminal-integration-specialist.md"
+      - id: engineering-mobile-release-engineer
+        brief_path: "agency-agents-repo/engineering/engineering-mobile-release-engineer.md"
+      - id: specialized-codebase-archaeologist
+        brief_path: "agency-agents-repo/specialized/specialized-codebase-archaeologist.md"
+      - id: testing-test-automation-engineer
+        brief_path: "agency-agents-repo/testing/testing-test-automation-engineer.md"
+    skill_pack: [linux-desktop-pro, network-101, android-dev, android-cicd, mobile-debugging, android-ui-journey-testing, error-resolver, systemd-expert, git-workflow]
+
+  documentation_ops:
+    domain: "Documentation, Productivity, dan Project Operations"
+    triggers: [documentation, pdf, docx, xlsx, pptx, meeting_notes, project_plan, knowledge_base]
+    lead:
+      id: project-manager-senior
+      brief_path: "agency-agents-repo/project-management/project-manager-senior.md"
+    workers:
+      - id: project-management-project-shepherd
+        brief_path: "agency-agents-repo/project-management/project-management-project-shepherd.md"
+      - id: engineering-technical-writer
+        brief_path: "agency-agents-repo/engineering/engineering-technical-writer.md"
+      - id: specialized-document-generator
+        brief_path: "agency-agents-repo/specialized/specialized-document-generator.md"
+      - id: support-executive-summary-generator
+        brief_path: "agency-agents-repo/support/support-executive-summary-generator.md"
+      - id: support-analytics-reporter
+        brief_path: "agency-agents-repo/support/support-analytics-reporter.md"
+    qa:
+      - id: code-reviewer
+        brief_path: "agent-skills/repo/agents/code-reviewer.md"
+      - id: academic-statistician
+        brief_path: "agency-agents-repo/academic/academic-statistician.md"
+    skill_pack: [document-formats-skills, converters-skills, academic-writing-skills, citation-management, md-to-docx, pdf-design, excel-pro, project-memory, weekly-review, process-doc]
+
+  general_bench:
+    domain: "General Bench — on-demand specialist pool"
+    note: "Bukan tim default. Dipakai bila tidak ada squad di atas yang cocok: game, GIS, media, CRM, paid media, integrasi spesifik."
+    selection_rules:
+      - "Cari nama agent/deskripsi brief paling spesifik terhadap deliverable."
+      - "Verifikasi path brief benar-benar ada dan bukan supporting document."
+      - "Satu lead yang accountable + maks dua worker spesialis."
+      - "Bila tidak ada kecocokan kuat: root mengerjakan sendiri atau satu agent discovery; jangan menebak agent dari nama."
+    lead: null
+    workers: []
+    qa: []
+
+orchestration_support:
+  note: "Dipanggil hanya bila tugas terkait desain/perbaikan orkestrasi. Satu lead per pekerjaan."
+  triggers: [roster, skill bench, blind evaluation, rekonsiliasi, registry, fan out, handoff, run log, lesson learned, playbook, kebijakan]
+  agents:
+    - id: specialized-chief-of-staff
+      brief_path: "agency-agents-repo/specialized/specialized-chief-of-staff.md"
+    - id: agents-orchestrator
+      brief_path: "agency-agents-repo/specialized/agents-orchestrator.md"
+    - id: specialized-workflow-architect
+      brief_path: "agency-agents-repo/specialized/specialized-workflow-architect.md"
+    - id: engineering-multi-agent-systems-architect
+      brief_path: "agency-agents-repo/engineering/engineering-multi-agent-systems-architect.md"
+    - id: automation-governance-architect
+      brief_path: "agency-agents-repo/specialized/automation-governance-architect.md"
+    - id: specialized-model-qa
+      brief_path: "agency-agents-repo/specialized/specialized-model-qa.md"
+
+policy:
+  max_delegation_depth: 2
+  max_concurrent_workers_default: 2
+  max_concurrent_workers_lightweight: 3
+  max_workers_for_heavy_ml: 1
+  one_write_owner_per_artifact: true
+  require_evidence_for_completion: true
+  require_human_approval_for_external_side_effects: true
+  # Resource preflight before adding workers (AGENTS.md §2): check RAM
+  # available, CPU/load, disk, and whether another task uses large resources.
+  # Snapshot figures are not a permanent baseline — measure at preflight.
+  preflight:
+    check: [ram_available, cpu_load, disk_free, concurrent_heavy_tasks]
+    low_memory_fallback: "drop to 1 worker or root-only (no spawn)"
+    lightweight_3_requires_preflight: true
+  # skill_pack is an ordered CANDIDATE POOL, not a preload list: each worker
+  # takes at most 3 skills from it at spawn (TEAM-ROSTER.md bounty core
+  # sequence rule; blueprint v2 loadout L1 <= 6, total <= 10).
