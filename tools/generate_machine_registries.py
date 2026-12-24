@@ -98,9 +98,14 @@ def frontmatter(text):
 
 
 def skill_description(text, name):
-    m = re.search(r"^description:\s*(.+)$", text, re.M)
-    if m:
-        return m.group(1).strip().strip("'\"")[:300]
+    fm = frontmatter(text)
+    if fm:
+        try:
+            desc = (yaml.safe_load(fm) or {}).get("description")
+        except yaml.YAMLError:
+            desc = None
+        if isinstance(desc, str) and desc.strip():
+            return " ".join(desc.split())[:300]
     m = re.search(r"^#\s+(.+)$", text, re.M)
     return (m.group(1).strip() if m else name)[:300]
 
