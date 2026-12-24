@@ -40,7 +40,7 @@ executed_result: null
 4. **Receipt disimpan** di `runs/YYYY/MM/<task-id>/evidence/` dan dirujuk di final report.
 5. **Pencabutan:** bila approver mencabut sebelum eksekusi, status menjadi `revoked` dan aksi batal.
 6. Aksi T3 tanpa receipt = unauthorized side effect (target: 0). Root wajib menghentikan worker dan melaporkannya.
-7. **Idempotency guard:** sebelum eksekusi, status receipt diubah atomik `approved` -> `used` (compare-and-swap pada file/record receipt) dan `claimed_at` dicatat; `executed_at` hanya diisi sesudah aksi benar-benar dijalankan. Eksekusi kedua dengan receipt berstatus `used`/`expired`/`revoked` DITOLAK. Bila hasil eksekusi ambigu (timeout sesudah side effect mungkin terjadi), jangan retry dengan receipt yang sama: verifikasi state target dulu; retry hanya dengan receipt baru sesudah terbukti side effect belum terjadi, atau dengan idempotency key yang sama bila target mendukung dedupe.
+7. **Idempotency guard:** sebelum eksekusi, status receipt diubah atomik `approved` -> `used` (compare-and-swap pada file/record receipt) dan `claimed_at` dicatat; `executed_at` hanya diisi sesudah aksi benar-benar dijalankan. Eksekusi kedua dengan receipt berstatus `used`/`expired`/`revoked` DITOLAK. Bila hasil eksekusi ambigu (timeout sesudah side effect mungkin terjadi), jangan retry dengan receipt yang sama: verifikasi state target dulu; retry hanya dengan receipt BARU sesudah terbukti side effect belum terjadi. Idempotency key yang sama boleh dipakai ulang di bawah receipt baru itu bila target mendukung dedupe, tetapi key yang sama TIDAK pernah menghidupkan kembali receipt `used` dan bukan otorisasi eksekusi kedua dengan sendirinya.
 
 ## Verifikasi receipt (G-X4, X4-1 + X4-2 — gx-fixes-build-v1, 9 Des 2026)
 

@@ -60,11 +60,13 @@
 # multi-kata/nama-domain — koordinator adalah backstop; auto-routing OFF.
 
 version: "1.0"
-# Portable bases: override per machine with env ORCHESTRA_SKILLS_ROOT.
+# Portable bases: consumers MUST expand ~ and, when env
+# ORCHESTRA_SKILLS_ROOT is set, use it instead of these defaults.
 # Default matches the live VM layout; a replicated repo without that
 # directory must set the env var or skill/brief lookup fails closed.
-brief_base: "${ORCHESTRA_SKILLS_ROOT:-~/workspace/custom-skills/}"
-skill_base: "${ORCHESTRA_SKILLS_ROOT:-~/workspace/custom-skills/}"
+skills_root_env: "ORCHESTRA_SKILLS_ROOT"
+brief_base: "~/workspace/custom-skills/"
+skill_base: "~/workspace/custom-skills/"
 
 routing:
   software:
