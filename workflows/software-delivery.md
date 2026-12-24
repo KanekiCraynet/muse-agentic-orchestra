@@ -1,6 +1,6 @@
 # Workflow: Software Delivery
 
-**Domain:** software (lihat `config/domain-routing.yaml`) · **Risk tier umum:** T1–T2 (T3 bila deploy).
+**Domain:** software (lihat `config/domain-routing.yaml`) · **Risk tier umum:** T1–T2; T3 bila deploy/publish, hapus data, ubah akun, transaksi, atau side effect eksternal lain (tier = sumbu tertinggi, `config/orchestra-policy.yaml`).
 **Path base:** semua path brief di bawah relatif terhadap `~/workspace/custom-skills/` (brief_base di `config/domain-routing.yaml`), bukan terhadap direktori file ini.
 
 ## Trigger
@@ -30,7 +30,7 @@ Skill pack kandidat: `laravel-expert`, `mysql-pro`, `senior-backend`, `senior-fr
 5. **QA** — test plan + automated/manual checks oleh test-engineer; reviewer membaca diff dan bukti test, tidak mengubah file implementasi yang sama.
 6. **Review khusus bila relevan** — keamanan, aksesibilitas, performa.
 7. **Integrasi root** — inspeksi diff, jalankan verifikasi, periksa regresi.
-8. **Approval user untuk deployment produksi** (T3 — wajib approval receipt).
+8. **Approval user untuk aksi T3** (deployment produksi, publish, hapus data, ubah akun, transaksi — wajib approval receipt sebelum eksekusi).
 
 ## Definition of done
 
@@ -45,5 +45,5 @@ Skill pack kandidat: `laravel-expert`, `mysql-pro`, `senior-backend`, `senior-fr
 ## Catatan keamanan
 
 - Jangan commit secret, credential, atau key. Periksa diff sebelum integrasi.
-- Perubahan auth, pembayaran, atau data pengguna = T2/T3 — reviewer independen wajib.
+- Perubahan auth, pembayaran, atau data pengguna: reviewer independen wajib; edit lokal kode auth/pembayaran/data tetap T2; menjadi T3 + approval receipt hanya saat aksinya konsekuensial/eksternal (deploy, ubah akun, transaksi, hapus/ubah data produksi, publish).
 - Dependency baru diperiksa lisensi dan keamanannya sebelum dipakai.

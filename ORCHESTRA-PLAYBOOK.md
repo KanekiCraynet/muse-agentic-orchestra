@@ -138,7 +138,7 @@ Squad di bawah adalah template logis. Semua agent tetap dipanggil melalui brief 
 **Trigger:** audit keamanan aplikasi, threat modeling, review autentikasi, security hardening, vulnerability assessment, penetration test yang telah diotorisasi.
 
 - Security lead/gate: `security-auditor`. AppSec: `security-appsec-engineer`, `security-architect`. Threat intel: `security-threat-intelligence-analyst`, `security-threat-detection-engineer`. API/security testing: `testing-api-tester`, `testing-evidence-collector`. Secrets/identity: `security-secrets-credential-engineer`, `engineering-identity-access-engineer`.
-- Skill pack kandidat: `pentest-skills`, `ethical-hacking-methodology`, `pentest-checklist`, `security-threat-model`, `web-security-testing`, `api-security-best-practices`, `burp-suite-testing`, `codeql`, `secret-scanning`, `security-and-hardening`.
+- Skill pack kandidat: `pentest-skills`, `ethical-hacking-methodology`, `pentest-checklist`, `security-threat-model`, `web-security-testing`, `api-security-best-practices`, `codeql`, `secret-scanning`, `security-and-hardening`.
 - **Authorization gate wajib — lihat `workflows/authorized-security-review.md` untuk teks lengkap.** Ringkasnya: tanpa surat izin efektif yang ditandatangani, hanya perencanaan, threat modeling pasif, review konfigurasi yang dimiliki, dan template laporan. Dokumen otorisasi UMKABA 28 Nov 2026 masih draf simulasi tanpa tanda tangan — **belum menjadi izin pengujian**. Bila otorisasi efektif terbit: scope domain utama `umkaba.ac.id` saja; tanpa DoS; maks 1 request/detik per host dan 2 koneksi bersamaan; tanpa brute force, akses database produksi, atau eksfiltrasi data. Setiap perubahan scope butuh persetujuan baru.
 
 ### 4.4 SEO, Content, dan Digital Presence

@@ -25,10 +25,10 @@ Skill pack kandidat: `linux-desktop-pro`, `network-101`, `android-dev`, `android
 2. **Diagnostik read-only** — kumpulkan log, state, versi, konfigurasi. Jangan ubah apa pun dulu.
 3. **Pengumpulan bukti** — log dan output perintah disimpan sebagai evidence.
 4. **Ranking hipotesis** — dari yang paling mungkin dan paling murah diuji.
-5. **Satu test terkontrol per waktu** — ubah satu variabel per percobaan; catat hasil tiap percobaan.
-6. **Perbaikan berisiko paling rendah** — pilih fix dengan reversibility terbaik.
-7. **Verifikasi pasca-perubahan** — gejala hilang? Tidak ada regresi?
-8. **Catatan recovery** — cara kembali bila fix gagal.
+5. **Recovery path dulu** — sebelum test/fix yang memutasi apa pun: catat precondition, backup terverifikasi, dan cara kembali bila gagal. Mutasi destruktif tanpa recovery terverifikasi dilarang; aksi destruktif = T3 + approval receipt.
+6. **Satu test terkontrol per waktu** — ubah satu variabel per percobaan; catat hasil tiap percobaan. Test read-only boleh sebelum langkah 5, test mutasi tidak.
+7. **Perbaikan berisiko paling rendah** — pilih fix dengan reversibility terbaik, satu variabel per percobaan.
+8. **Verifikasi pasca-perubahan** — gejala hilang? Tidak ada regresi? Bila gagal, jalankan recovery path langkah 5.
 
 ## Definition of done
 

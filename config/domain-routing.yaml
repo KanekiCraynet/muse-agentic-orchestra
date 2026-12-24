@@ -60,6 +60,11 @@
 # multi-kata/nama-domain — koordinator adalah backstop; auto-routing OFF.
 
 version: "1.0"
+# Portable bases: consumers MUST expand ~ and, when env
+# ORCHESTRA_SKILLS_ROOT is set, use it instead of these defaults.
+# Default matches the live VM layout; a replicated repo without that
+# directory must set the env var or skill/brief lookup fails closed.
+skills_root_env: "ORCHESTRA_SKILLS_ROOT"
 brief_base: "~/workspace/custom-skills/"
 skill_base: "~/workspace/custom-skills/"
 
@@ -159,7 +164,8 @@ routing:
     qa:
       - id: testing-evidence-collector
         brief_path: "agency-agents-repo/testing/testing-evidence-collector.md"
-    skill_pack: [pentest-skills, ethical-hacking-methodology, pentest-checklist, security-threat-model, web-security-testing, api-security-best-practices, burp-suite-testing, codeql, secret-scanning, security-and-hardening]
+    skill_pack: [pentest-skills, ethical-hacking-methodology, pentest-checklist, security-threat-model, web-security-testing, api-security-best-practices, codeql, secret-scanning, security-and-hardening]
+    manual_only_skills: [burp-suite-testing]  # playbook 6.7: never pack-routed; only when user/parent names it for the exact task
 
   seo_content:
     domain: "SEO, Content, dan Digital Presence"
@@ -187,6 +193,16 @@ routing:
       - id: testing-evidence-collector
         brief_path: "agency-agents-repo/testing/testing-evidence-collector.md"
     skill_pack: [seo-audit, seo-content-writer, programmatic-seo, keyword-deep-dive, local-seo-specialist, blog-factcheck, write-content, humanizer, antislop-copywriting, analytics-tracking, landing-page-conversion-audit, marketing-analyst]
+
+  facebook_content:
+    domain: "Facebook Content"
+    triggers: [facebook, facebook page, postingan facebook, konten facebook]
+    workflow: "workflows/facebook-content.md"
+    team_registry: "registry/teams/facebook-content.yaml"
+    lead:
+      id: marketing-content-creator
+      brief_path: "agency-agents-repo/marketing/marketing-content-creator.md"
+    skill_pack: [social-media-strategy, content-calendar, copywriting, antislop-copywriting, seo-content-writer, blog-factcheck, verification-before-completion]
 
   finance_research:
     domain: "Finance, Crypto, dan Market Research"
