@@ -47,7 +47,9 @@ TOOL_NAMESPACES = [
 def home_rel(path):
     """Store paths home-relative like the registries always have."""
     try:
-        return str(path.resolve().relative_to(Path.home()))
+        # No resolve(): keep the logical path, symlinked skills stay under
+        # their skills-root name (manifest keeps realpath separate).
+        return str(path.absolute().relative_to(Path.home()))
     except ValueError:
         return str(path)
 
@@ -90,6 +92,11 @@ def build_agents(live_root, skills_root):
             "records": records}
 
 
+def frontmatter(text):
+    m = re.match(r"---\n(.*?)\n---", text, re.S)
+    return m.group(1) if m else ""
+
+
 def skill_description(text, name):
     m = re.search(r"^description:\s*(.+)$", text, re.M)
     if m:
@@ -108,6 +115,8 @@ def build_skills(skills_root):
                 teams_of.setdefault(s, []).append(team)
     records = []
     for skill_md in sorted(skills_root.glob("*/SKILL.md")):
+        if skill_md.parent.name == "roster-scratch":
+            continue  # scratch dir, not a live skill (check-manifest definition)
         name = skill_md.parent.name
         text = skill_md.read_text(encoding="utf-8", errors="ignore")[:8000]
         records.append({
@@ -115,7 +124,7 @@ def build_skills(skills_root):
             "path": home_rel(skill_md),
             "description": skill_description(text, name),
             "teams": sorted(teams_of.get(name, [])),
-            "consolidated": bool(re.search(r"^aliases:", text, re.M)),
+            "consolidated": bool(re.search(r"^aliases:", frontmatter(text), re.M)),
         })
     return {"count": len(records), "generated": date.today().isoformat(),
             "source": "live SKILL.md scan + aggregate.json teams",
