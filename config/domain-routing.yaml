@@ -198,8 +198,8 @@ routing:
     workflow: "workflows/facebook-content.md"
     team_registry: "registry/teams/facebook-content.yaml"
     lead:
-      id: marketing-social-media-strategist
-      brief_path: "agency-agents-repo/marketing/marketing-social-media-strategist.md"
+      id: marketing-content-creator
+      brief_path: "agency-agents-repo/marketing/marketing-content-creator.md"
     skill_pack: [social-media-strategy, content-calendar, copywriting, antislop-copywriting, seo-content-writer, blog-factcheck, verification-before-completion]
 
   finance_research:

@@ -27,6 +27,7 @@ verified_by: null   # diisi VERIFIER (bukan claimant): {actor: "id worker/parent
 rollback_plan: "cara membatalkan/mengembalikan bila aksi gagal"
 expiry: "YYYY-MM-DD HH:MM TZ"   # persetujuan kedaluwarsa setelah ini; aksi setelah expiry butuh receipt baru
 status: "approved | used | expired | revoked"
+claimed_at: null    # diisi saat transisi atomik approved -> used, sebelum eksekusi
 executed_at: null   # diisi setelah aksi dijalankan
 executed_result: null
 ```
@@ -39,7 +40,7 @@ executed_result: null
 4. **Receipt disimpan** di `runs/YYYY/MM/<task-id>/evidence/` dan dirujuk di final report.
 5. **Pencabutan:** bila approver mencabut sebelum eksekusi, status menjadi `revoked` dan aksi batal.
 6. Aksi T3 tanpa receipt = unauthorized side effect (target: 0). Root wajib menghentikan worker dan melaporkannya.
-7. **Idempotency guard:** sebelum eksekusi, status receipt diubah atomik `approved` -> `used` (compare-and-swap pada file/record receipt) dan `executed_at` dicatat. Eksekusi kedua dengan receipt berstatus `used`/`expired`/`revoked` DITOLAK. Bila hasil eksekusi ambigu (timeout sesudah side effect mungkin terjadi), jangan retry dengan receipt yang sama: verifikasi state target dulu; retry hanya dengan receipt baru sesudah terbukti side effect belum terjadi, atau dengan idempotency key yang sama bila target mendukung dedupe.
+7. **Idempotency guard:** sebelum eksekusi, status receipt diubah atomik `approved` -> `used` (compare-and-swap pada file/record receipt) dan `claimed_at` dicatat; `executed_at` hanya diisi sesudah aksi benar-benar dijalankan. Eksekusi kedua dengan receipt berstatus `used`/`expired`/`revoked` DITOLAK. Bila hasil eksekusi ambigu (timeout sesudah side effect mungkin terjadi), jangan retry dengan receipt yang sama: verifikasi state target dulu; retry hanya dengan receipt baru sesudah terbukti side effect belum terjadi, atau dengan idempotency key yang sama bila target mendukung dedupe.
 
 ## Verifikasi receipt (G-X4, X4-1 + X4-2 — gx-fixes-build-v1, 9 Des 2026)
 
