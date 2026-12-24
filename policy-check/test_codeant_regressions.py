@@ -77,10 +77,6 @@ class CodeAntRegressions(unittest.TestCase):
             self.assertFalse(sidecar.exists())
 
 
-if __name__ == "__main__":
-    unittest.main()
-
-
 # --- Audit PR #3 regressions (20 findings, 24 Dec 2026) -------------------
 import copy  # noqa: E402
 import importlib.util  # noqa: E402
@@ -418,3 +414,36 @@ class Audit3CodeAntRound2(unittest.TestCase):
                 [sys.executable, str(ROOT / "sop-graph/run_verifiers.py"),
                  "--packet", str(f), "--json"], capture_output=True, text=True)
         self.assertEqual(json.loads(r.stdout)["verdict"], "ACCEPT")
+
+
+class Audit3CodeAntRound3(unittest.TestCase):
+    def test_unhashable_enums_deny_refuse_not_crash(self):
+        for over in ({"risk_tier": ["T3"]}, {"risk_tier": {"x": 1}},
+                     {"action_kind": ["write"]}, {"action_kind": {}}):
+            self.assertEqual(check(dict(BASE, **over))[:2], ("deny", "R5"), over)
+        task = copy.deepcopy(TASK); task["write_scope"]["mode"] = ["unrestricted"]
+        self.assertTrue(render_brief.check(CARD, task))
+        task = copy.deepcopy(TASK); task["risk_tier"] = ["T2"]
+        self.assertTrue(render_brief.check(CARD, task))
+        card = copy.deepcopy(CARD); card["write_scope"]["mode"] = {}
+        self.assertTrue(render_brief.check(card, TASK))
+
+    def test_guardrails_malformed_falsy_skills_rejected(self):
+        # Reuse Audit3Guardrails fixture setup
+        case = Audit3Guardrails("test_06_skill_path_spelling_normalized")
+        case.setUp()
+        try:
+            for bad in ("", {}, 0, "code-review-skills"):
+                p = guardrails.check(case.base(skills=bad), case.banned)
+                self.assertTrue(any("skills must be a list" in x for x in p),
+                                (bad, p))
+            for bad in ("", {}, 0):
+                p = guardrails.check(case.base(l0=bad), case.banned)
+                self.assertTrue(any("l0 must be a list" in x for x in p),
+                                (bad, p))
+        finally:
+            case.tearDown()
+
+
+if __name__ == "__main__":
+    unittest.main()

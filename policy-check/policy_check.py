@@ -98,9 +98,10 @@ def _factsheet_invalid(fs):
         return True
     if any(f not in fs for f in REQUIRED_FIELDS):
         return True
-    if fs.get("risk_tier") not in TIERS:
+    if not isinstance(fs.get("risk_tier"), str) or fs["risk_tier"] not in TIERS:
         return True
-    if fs.get("action_kind") not in ACTION_KINDS:
+    if not isinstance(fs.get("action_kind"), str) \
+            or fs["action_kind"] not in ACTION_KINDS:
         return True
     for field in ("worker_id", "proposed_action", "tool"):
         if not isinstance(fs.get(field), str) or not fs[field].strip():

@@ -83,7 +83,7 @@ def check(card, task):
     for field in ("max_wall_clock", "max_tokens", "idle_interval"):
         need(_str(bounds.get(field)), f"task.bounds.{field}")
     ws = _obj(task.get("write_scope"))
-    need(ws.get("mode") in WRITE_MODES,
+    need(isinstance(ws.get("mode"), str) and ws["mode"] in WRITE_MODES,
          "task.write_scope.mode (read-only | assigned-paths-only)")
     need(_paths_ok(ws), "task.write_scope.paths (non-empty when "
                          "mode is assigned-paths-only)")
@@ -91,13 +91,15 @@ def check(card, task):
     need(ev.get("required") is True and _str(ev.get("sources_field")),
          "task.evidence (required=true + sources_field)")
     need(_str(task.get("approval_rule")), "task.approval_rule")
-    need(task.get("risk_tier") in RISK_TIERS, "task.risk_tier (T0..T3)")
+    need(isinstance(task.get("risk_tier"), str)
+         and task["risk_tier"] in RISK_TIERS, "task.risk_tier (T0..T3)")
     assigned = _obj(task.get("assigned_agent"))
     need(_str(assigned.get("agent_id")), "task.assigned_agent.agent_id")
     need(_str(card.get("agent_id")), "card.agent_id")
     need(_str(card.get("brief_path")), "card.brief_path")
     card_ws = _obj(card.get("write_scope"))
-    need(card_ws.get("mode") in WRITE_MODES,
+    need(isinstance(card_ws.get("mode"), str)
+         and card_ws["mode"] in WRITE_MODES,
          "card.write_scope.mode (read-only | assigned-paths-only)")
     need(_paths_ok(card_ws), "card.write_scope.paths (non-empty when "
                               "mode is assigned-paths-only)")
@@ -108,7 +110,9 @@ def check(card, task):
     if _str(assigned.get("agent_id")) and _str(card.get("agent_id")):
         need(assigned["agent_id"] == card["agent_id"],
              "task.assigned_agent.agent_id == card.agent_id")
-    if ws.get("mode") in WRITE_MODES and card_ws.get("mode") in WRITE_MODES:
+    if isinstance(ws.get("mode"), str) and ws["mode"] in WRITE_MODES \
+            and isinstance(card_ws.get("mode"), str) \
+            and card_ws["mode"] in WRITE_MODES:
         need(ws["mode"] == card_ws["mode"],
              "task.write_scope.mode == card.write_scope.mode")
     return missing

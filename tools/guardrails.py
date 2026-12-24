@@ -100,15 +100,21 @@ def check(dispatch, banned):
     bp = (CS / brief) if brief else Path()
     if not brief or not bp.is_file():
         problems.append(f"brief_path missing on disk: {brief}")
-    # skills (a bare string would iterate per-character; reject it)
-    skills = dispatch.get("skills", []) or d.get("skills", {}).get("l1", [])
+    # skills (a bare string would iterate per-character; reject it).
+    # An absent/empty list means "registry default loadout"; a present
+    # malformed value ("", {}, 0) is rejected, never silently defaulted.
+    skills = dispatch.get("skills", [])
+    if isinstance(skills, list) and not skills:
+        skills = d.get("skills", {}).get("l1", [])
     if not isinstance(skills, list) or not all(isinstance(x, str) for x in skills):
         problems.append("skills must be a list of skill names")
         skills = []
     l1 = [normalize_skill(x) for x in skills]
     if len(l1) > 6:
         problems.append(f"l1 size {len(l1)} > 6")
-    l0_raw = dispatch.get("l0", []) or d.get("skills", {}).get("l0", [])
+    l0_raw = dispatch.get("l0", [])
+    if isinstance(l0_raw, list) and not l0_raw:
+        l0_raw = d.get("skills", {}).get("l0", [])
     if not isinstance(l0_raw, list) or not all(isinstance(x, str) for x in l0_raw):
         problems.append("l0 must be a list of skill names")
         l0_raw = []
