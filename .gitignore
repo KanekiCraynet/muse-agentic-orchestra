@@ -3,3 +3,6 @@ __pycache__/
 .env
 runs/
 evaluations/
+config/agent-registry.json
+config/skill-registry.json
+config/tool-registry.json
