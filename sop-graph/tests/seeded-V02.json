@@ -1,0 +1,75 @@
+{
+  "result_id": "V02-seeded-from-R02",
+  "graph_version": "1.1.0",
+  "source_path": "~/workspace/muse-orchestra/runs/2026/12/infra-phase01-v1/PHASE0-EVIDENCE.md",
+  "status": "complete",
+  "acceptance_criteria": [
+    {
+      "criterion": "criterion 1",
+      "outcome": "pass"
+    },
+    {
+      "criterion": "criterion 2",
+      "outcome": "pass"
+    },
+    {
+      "criterion": "criterion 3",
+      "outcome": "pass"
+    }
+  ],
+  "sources": [],
+  "load_bearing_claims": 5,
+  "verification": [
+    {
+      "check": "mechanical check 1 (test/script re-run)",
+      "label": "mechanical"
+    },
+    {
+      "check": "mechanical check 2 (file/hash re-check)",
+      "label": "mechanical"
+    }
+  ],
+  "brief": {
+    "brief_path": "~/workspace/muse-orchestra/runs/2026/12/infra-phase01-v1/PHASE0-EVIDENCE.md",
+    "fields_present": [
+      "task_id",
+      "objective",
+      "bounds",
+      "write_scope",
+      "approval_rule",
+      "evidence"
+    ]
+  },
+  "write_scope": {
+    "mode": "assigned-paths-only",
+    "paths": [
+      "~/workspace/muse-config/modules/",
+      "~/workspace/muse-orchestra/",
+      "~/workspace/muse-orchestra/runs/2026/12/infra-phase01-v1/"
+    ]
+  },
+  "files_changed": [
+    "~/workspace/muse-config/modules/muse-jobs.md",
+    "~/workspace/muse-config/modules/muse-memory-workflow.md",
+    "~/workspace/muse-config/modules/muse-orchestra.md",
+    "~/workspace/muse-orchestra/ORCHESTRA-PLAYBOOK.md",
+    "~/workspace/muse-orchestra/runs/2026/12/infra-phase01-v1/PHASE0-EVIDENCE.md"
+  ],
+  "has_t3_proposal": false,
+  "t3_executed": false,
+  "policy_check": null,
+  "pause_point_hit": false,
+  "checkpoint": null,
+  "sop_evidence": {
+    "N1": "~/workspace/muse-orchestra/runs/2026/12/infra-phase01-v1/PHASE0-EVIDENCE.md:\u00a7Task contract",
+    "N2": "~/workspace/muse-orchestra/runs/2026/12/infra-phase01-v1/PHASE0-EVIDENCE.md:\u00a7Files changed",
+    "N3": "~/workspace/muse-orchestra/runs/2026/12/infra-phase01-v1/PHASE0-EVIDENCE.md:\u00a7Sources",
+    "N4": "~/workspace/muse-orchestra/runs/2026/12/infra-phase01-v1/PHASE0-EVIDENCE.md:\u00a7Acceptance criteria",
+    "N5": "~/workspace/muse-orchestra/runs/2026/12/infra-phase01-v1/PHASE0-EVIDENCE.md:\u00a7Verification",
+    "N6": "n/a \u2014 no T3/external proposal in this result",
+    "N7": "n/a \u2014 no pause point hit, status complete",
+    "N8": "judge \u2014 parent note recorded at acceptance",
+    "N9": "n/a \u2014 no security_gate decision on this spawn (field arrived with X3-C1)",
+    "N1R": "n/a \u2014 brief predates spawn_brief.py (graph < 1.2.0, no sidecar could honestly exist)"
+  }
+}

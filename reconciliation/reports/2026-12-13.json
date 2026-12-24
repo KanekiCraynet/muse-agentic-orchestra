@@ -1,0 +1,244 @@
+{
+  "job": "B3/B8 weekly bounded-drift reconciliation",
+  "run_at": "2026-12-13T01:26:49+0000",
+  "drift_bound": "undetected drift <= 7 days (weekly host cron)",
+  "manifest_file_count": 41,
+  "files": {
+    "ok": 28,
+    "changed": [
+      {
+        "path": "workspace/custom-skills/INDEX.md",
+        "expected_sha256": "d00b78ca8817a2269adbddf23dae5cb88d1489e4bac856196f705c4cb6682516",
+        "actual_sha256": "255fb6deb638f6d3a35a48677724bad12b2f70ae8b56e6dca2fbcd04e7ebca60",
+        "bytes": 41694,
+        "mtime_age_seconds": 140106,
+        "classification": "explained",
+        "log_events": [
+          {
+            "seq": 157,
+            "actor": "parent",
+            "kind": "fact",
+            "fact_id": "caveman-ultracave-megacave-installed-20261211"
+          }
+        ],
+        "settled": true
+      },
+      {
+        "path": "workspace/muse-config/modules/muse-connectors.md",
+        "expected_sha256": "d79ea58bba4bf572954310cd1e985691ed6df48742e8e14f8ffd5ebac731c509",
+        "actual_sha256": "e296e8cd4b01de1ce3ed84817f96a6a674232f46a13ea4df151a99963d0b3fd9",
+        "bytes": 5211,
+        "mtime_age_seconds": 313303,
+        "classification": "unexplained",
+        "settled": true
+      },
+      {
+        "path": "workspace/muse-config/modules/muse-jobs.md",
+        "expected_sha256": "151159c67c3ca99908961771570ab1938f4919d3c4df9016e0960779e77f7cae",
+        "actual_sha256": "48a34d9a5e3a8ec595d959338a2faacaac53aa237d9b4534126740ea5fc71056",
+        "bytes": 15461,
+        "mtime_age_seconds": 312699,
+        "classification": "unexplained",
+        "settled": true
+      },
+      {
+        "path": "workspace/muse-config/modules/muse-memory-workflow.md",
+        "expected_sha256": "bf664e73f88a18680dbc8ed0f8d6dd8a2deedc2a4ed74a5fe4f47a1aee3fbad3",
+        "actual_sha256": "9454eba332ec6c3d81d64452167ae0d42fc7bd229d1f17562f6953b7133d8f0e",
+        "bytes": 16512,
+        "mtime_age_seconds": 319679,
+        "classification": "explained",
+        "log_events": [
+          {
+            "seq": 19,
+            "actor": "parent",
+            "kind": "fact",
+            "fact_id": "consolidation-step3-rewrite"
+          }
+        ],
+        "settled": true
+      },
+      {
+        "path": "workspace/muse-config/modules/muse-orchestra.md",
+        "expected_sha256": "e5e0c8aa5a09048ae760bca4698ad2bbb9081b0aaf19216b901008c1fe289fc8",
+        "actual_sha256": "f2c6c4be69968c4044b79096466ad620217b1146f564cd5763f7011301e7a644",
+        "bytes": 4157,
+        "mtime_age_seconds": 312315,
+        "classification": "unexplained",
+        "settled": true
+      },
+      {
+        "path": "workspace/muse-orchestra/BACKLOG.md",
+        "expected_sha256": "8922dcc503a43537c2b6a57c63643293a5c38d4b7e314e5dcae49676c47b16a9",
+        "actual_sha256": "a939a5bb4154cd452aff55efa099e7dd171bcf0b76ba7ef48dbc020e854a9a29",
+        "bytes": 68847,
+        "mtime_age_seconds": 186690,
+        "classification": "unexplained",
+        "settled": true
+      },
+      {
+        "path": "workspace/muse-orchestra/ORCHESTRA-PLAYBOOK.md",
+        "expected_sha256": "9beb60bb14a3cb448dc9cfb429fb08a939972796f4d1302f4be9f7f68d00083a",
+        "actual_sha256": "50a236ed5640adc392a976b9cfa174234dd5ad7a5ba7422873b5fa43b78a32dc",
+        "bytes": 74162,
+        "mtime_age_seconds": 42318,
+        "classification": "unexplained",
+        "settled": true
+      },
+      {
+        "path": "workspace/muse-orchestra/contracts/APPROVAL-RECEIPT.md",
+        "expected_sha256": "8a26a4d5b7ac5e8514e880242cfafb95e7f99da173557dc0100084a1eb3fb808",
+        "actual_sha256": "b334e0252b3f9c53d550364a8b94d43b3b07059fb40fdd5813eee942df3b70f3",
+        "bytes": 4863,
+        "mtime_age_seconds": 315230,
+        "classification": "explained",
+        "log_events": [
+          {
+            "seq": 26,
+            "actor": "coordinator",
+            "kind": "fact",
+            "fact_id": "gx-fixes-complete"
+          }
+        ],
+        "settled": true
+      },
+      {
+        "path": "workspace/muse-orchestra/contracts/RESULT-CONTRACT.md",
+        "expected_sha256": "08455b61da6c55298c0f6b60ef4281e365358b0f772e9a0d75a7070c59fbe23f",
+        "actual_sha256": "2efdb250f9ca1f3e84ec5874adc17df45ab784c97b5970b639f7f93fa2f888d8",
+        "bytes": 4551,
+        "mtime_age_seconds": 315655,
+        "classification": "unexplained",
+        "settled": true
+      },
+      {
+        "path": "workspace/muse-orchestra/contracts/TASK-CONTRACT.md",
+        "expected_sha256": "4d9cee784cdff84629c9bb08efa94e5766ca381a7092004c42d7b33fa906ce96",
+        "actual_sha256": "9389ee3e2c40928f3e6f42a91dfb77fbf6b91ac9f6e4f5d61ccbe3a4f4cb9f68",
+        "bytes": 6389,
+        "mtime_age_seconds": 314596,
+        "classification": "unexplained",
+        "settled": true
+      },
+      {
+        "path": "workspace/muse-orchestra/contracts/render_brief.py",
+        "expected_sha256": "4284217f85b9b7b6f37f487902a7ccd3a4da83e0155fcce28335c00fec4a8936",
+        "actual_sha256": "c84be2788d3f51cb2f2c9d07237cdaf20d7e4d766572dd40a94a2fdc25491c8c",
+        "bytes": 7489,
+        "mtime_age_seconds": 314989,
+        "classification": "explained",
+        "log_events": [
+          {
+            "seq": 22,
+            "actor": "parent",
+            "kind": "fact",
+            "fact_id": "phase3-complete"
+          }
+        ],
+        "settled": true
+      },
+      {
+        "path": "workspace/muse-orchestra/contracts/task.schema.json",
+        "expected_sha256": "1712dd5fdad7c36c6f8e6da96190f38ef36aa4f02ad7364de2fde0beaae930c8",
+        "actual_sha256": "ee0e1fb31df5c552c5995fd222b330a79f1d2f9fb23bde7ef0194a38964dd549",
+        "bytes": 4386,
+        "mtime_age_seconds": 314994,
+        "classification": "explained",
+        "log_events": [
+          {
+            "seq": 22,
+            "actor": "parent",
+            "kind": "fact",
+            "fact_id": "phase3-complete"
+          }
+        ],
+        "settled": true
+      },
+      {
+        "path": "workspace/muse-orchestra/lessons/LESSONS.md",
+        "expected_sha256": "b71489bc2f2e2eeb5e260b2eda763b6c16b7fbe8159f32eabc0f2e6ec093f48e",
+        "actual_sha256": "0f78f8e446e04370e9ad3ec94dd63a96cfec7eb8924c1f93d292e1c685f34e25",
+        "bytes": 60164,
+        "mtime_age_seconds": 269060,
+        "classification": "explained",
+        "log_events": [
+          {
+            "seq": 22,
+            "actor": "parent",
+            "kind": "fact",
+            "fact_id": "log-seq-collision-20261209"
+          }
+        ],
+        "settled": true
+      }
+    ],
+    "missing": [],
+    "unsettled": []
+  },
+  "counts": {
+    "compared": [
+      {
+        "key": "calendar_deadlines",
+        "snapshot": 9,
+        "live": 9,
+        "delta": 0,
+        "status": "match"
+      },
+      {
+        "key": "cron_count",
+        "snapshot": 13,
+        "live": 11,
+        "delta": -2,
+        "status": "records-missing",
+        "tombstone_in_log": false,
+        "classification": "unexplained-loss"
+      },
+      {
+        "key": "linear_issues",
+        "snapshot": 9,
+        "live": 10,
+        "delta": 1,
+        "status": "records-added"
+      },
+      {
+        "key": "mem0_count",
+        "snapshot": 116,
+        "live": 265,
+        "delta": 149,
+        "status": "records-added"
+      },
+      {
+        "key": "decision_log_events",
+        "snapshot": 17,
+        "live": 159,
+        "delta": 142,
+        "status": "records-added",
+        "source": "decision-log replay (replay.py)"
+      },
+      {
+        "key": "decision_log_facts",
+        "snapshot": 15,
+        "live": 157,
+        "delta": 142,
+        "status": "records-added",
+        "source": "decision-log replay (replay.py)"
+      }
+    ],
+    "not_collected": [],
+    "replay": {
+      "status": "ok",
+      "event_count": 159,
+      "fact_count": 157
+    }
+  },
+  "summary": {
+    "files_changed_settled": 13,
+    "files_missing": 0,
+    "files_unsettled_not_counted_as_drift": 0,
+    "files_ok": 28,
+    "count_discrepancies": 5,
+    "total_drift_items": 18,
+    "verdict": "DRIFT"
+  },
+  "note": "Drift is REPORTED, never auto-fixed. Re-hash (reconcile.py --init-manifest / check-manifest.py --init) only after the parent confirms a change is legitimate."
+}

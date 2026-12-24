@@ -1,0 +1,51 @@
+{
+  "$id": "https://muse-orchestra.local/schemas/cron-completion-record.schema.json",
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "additionalProperties": false,
+  "description": "One run's completion record for a user cron (C16). Generated from record_validator.py FIELD_SPECS \u2014 do not hand-edit; re-run `record_validator.py --emit-schema`. Validates shape/values only, not truth (B1 sits under C8/C6).",
+  "properties": {
+    "cron_id": {
+      "description": "Kebab-case id of the cron, e.g. mem0-consolidation-weekly.",
+      "maxLength": 80,
+      "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+      "type": "string"
+    },
+    "is_runonce": {
+      "description": "True for runonce crons (no next run); default false.",
+      "type": "boolean"
+    },
+    "next_due": {
+      "description": "Next scheduled run, free text. Required unless is_runonce.",
+      "maxLength": 200,
+      "type": "string"
+    },
+    "output": {
+      "description": "What the run produced, or the reason it is incomplete.",
+      "maxLength": 2000,
+      "minLength": 1,
+      "type": "string"
+    },
+    "run_at": {
+      "description": "ISO 8601 datetime with timezone, e.g. 2026-12-12T09:14:00+07:00.",
+      "format": "date-time",
+      "type": "string"
+    },
+    "status": {
+      "description": "complete only if the run's own output check passed (C16).",
+      "enum": [
+        "complete",
+        "incomplete"
+      ],
+      "type": "string"
+    }
+  },
+  "required": [
+    "cron_id",
+    "run_at",
+    "status",
+    "output"
+  ],
+  "title": "CronCompletionRecord",
+  "type": "object",
+  "version": "1.0.0"
+}

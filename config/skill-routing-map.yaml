@@ -1,0 +1,443 @@
+version: 1
+generated: '2026-12-07'
+canonical_location: workspace/muse-orchestra/config/skill-routing-map.yaml
+canonical_note: >-
+  ONE source of truth lives here (orchestra-standardization-v1 S2, 2026-12-07).
+  ~/workspace/custom-skills/skill-routing-map.yaml is a symlink to this file.
+  Do NOT keep a second copy; edits go here only, then re-run the validator.
+  version: stays 1 — roster-scratch/router/validate_routing_map.py pins
+  schema_version == 1 (line 127); bumping it breaks validation until the
+  validator is updated (router-hardening work, out of scope for this run).
+changelog:
+  - date: '2026-12-07'
+    author: orchestra-standardization-v1 S2
+    change: >-
+      Canonicalization check: all 18 route skills already use canonical
+      consolidated names and are live (SKILL.md verified); all 127 aliases
+      verified absorbed/deleted (0 are live skill dirs, 0 shared between
+      routes). No alias replacement was needed. Relocated to
+      muse-orchestra/config/ as the single source of truth; the
+      custom-skills/ copy is now a symlink to this file. Backup of the
+      pre-relocation file: skill-routing-map.yaml.pre-s2-20261207
+      (sha256 a9e16102022f55581c18eb1357e260875ec54895d7a7e1c4590296e705aa0bba).
+source_of_truth: SKILL.md frontmatter `aliases:` of each consolidated skill — this map is a derived, validatable
+  view, not a second manually-managed source of truth. The validator (below) fails if map aliases differ
+  from frontmatter aliases.
+validation:
+  method: 'python3 -c: load this YAML; for each route, assert the skill dir exists with a SKILL.md whose
+    frontmatter name matches and whose aliases list equals the route aliases exactly; assert no alias
+    is a live skill directory; assert no alias appears under two routes; assert every route skill appears
+    in INDEX.md Consolidated Skills section and every INDEX.md consolidated skill appears in the map.
+    Validator: python3 ~/workspace/custom-skills/roster-scratch/router/validate_routing_map.py --map <this file>'
+  checks:
+  - yaml_parses
+  - skill_dir_exists
+  - frontmatter_name_matches
+  - aliases_equal_frontmatter
+  - no_alias_is_live_skill
+  - no_alias_shared_between_routes
+  - index_md_consistent_both_ways
+routes:
+  accessibility:
+    skill: accessibility-skills
+    aliases:
+    - accessibility
+    - accessibility-audit
+    - accessibility-auditor
+    - accessibility-compliance
+    - accessibility-design-checker
+    - accessibility-engineering
+    - accessibility-review
+    - accessibility-test-plan
+    - a11y-audit-uxui
+    - web-accessibility
+    triggers:
+    - wcag
+    - a11y
+    - accessibility audit
+    - contrast ratio
+    - keyboard navigation
+    - screen reader
+    - assistive technology
+    - inclusive design
+    - aria
+    not_for: desain-skills for design-system tokens/components; a11y-audit for a single automated check
+  code-review:
+    skill: code-review-skills
+    aliases:
+    - code-review
+    - code-review-and-quality
+    - code-review-pro
+    - code-review-checklist
+    - code-review-excellence
+    - engineering-code-review
+    - git-pr-review
+    - adversarial-reviewer
+    - requesting-code-review
+    - receiving-code-review
+    - review-and-refactor
+    - code-simplification
+    - code-simplifier
+    - code-complete
+    - refactoring
+    - refactoring-guru
+    - refactoring-pro
+    - refactor
+    - refactor-plan
+    - refactor-method-complexity-reduce
+    - production-code-audit
+    triggers:
+    - pull request review
+    - code review
+    - review diff
+    - refactoring
+    - simplify code
+    - production audit
+    - adversarial review
+    - pr description
+    - pull request
+    - security issues
+    - hard to read
+    - review this code
+    not_for: testing-skills for writing/fixing tests; pentest-skills for vulnerability probing
+  testing:
+    skill: testing-skills
+    aliases:
+    - test-driven-development
+    - tdd
+    - tdd-pro
+    - tdd-workflow
+    - tdd-orchestrator
+    - testing-patterns
+    - testing-pro
+    - testing-strategy
+    - javascript-testing-patterns
+    - python-testing-patterns
+    - frontend-testing
+    - e2e-testing
+    - e2e-testing-patterns
+    - e2e-testing-pro
+    - browser-testing-with-devtools
+    - browser-qa
+    - qa-test-planner
+    - senior-qa
+    - test-gap-audit
+    - debugging-and-error-recovery
+    - systematic-debugging
+    - debugging-pro
+    - debug
+    - debugger
+    - debugging-strategies
+    - test-detect
+    - test-fixing
+    triggers:
+    - tdd
+    - test-driven development
+    - unit test
+    - integration test
+    - end-to-end test
+    - e2e
+    - browser testing
+    - qa plan
+    - test coverage
+    - test gap
+    - debugging
+    - flaky test
+    - failing test
+    - test cases
+    - browser journey test
+    - automated testing
+    - test suite
+    - test plan
+    - browser test
+    not_for: csharp-test-frameworks-skills for C# MSTest/NUnit/xUnit/TUnit; unit-test-vue-pinia for Vue/Pinia
+      unit tests
+  design-system:
+    skill: desain-skills
+    aliases:
+    - design-system
+    - design-systems
+    - design-system-starter
+    - design-design-system
+    - audit-design-system
+    - design-system-governance
+    - design-system-adoption
+    - migrate-design-system
+    - tailwind-design-system
+    - ui-design-system
+    - core-components
+    - brandkit
+    - governance
+    triggers:
+    - design system
+    - design tokens
+    - figma audit
+    - component library
+    - design governance
+    - design adoption
+    - tailwind design system
+    - atomic design
+    not_for: design-token / design-token-audit for a single token lookup; motion-design-skills for motion;
+      frontend-skills for building UI
+  motion-design:
+    skill: motion-design-skills
+    aliases:
+    - motion-design
+    - motion-designer
+    - motion-system
+    triggers:
+    - motion design
+    - easing
+    - choreography
+    - micro-interaction
+    - animation timing
+    - motion tokens
+    - transition design
+    - scroll-driven animation
+    not_for: 3d-web-skills for scroll-driven 3D; motion-foundations/motion-patterns/motion-advanced for
+      Motion/React code
+  frontend:
+    skill: frontend-skills
+    aliases:
+    - frontend-ui-engineering
+    - frontend-design
+    - frontend-patterns
+    - cc-skill-frontend-patterns
+    triggers:
+    - frontend ui
+    - react patterns
+    - next.js
+    - component architecture
+    - state management
+    - responsive ui
+    - react form
+    - custom hooks
+    - frontend code
+    - react hooks
+    not_for: desain-skills for design-system governance; 3d-web-skills for 3D; testing-skills for frontend
+      testing
+  3d-web:
+    skill: 3d-web-skills
+    aliases:
+    - 3d-web-experience
+    - 3d-web-experiences
+    - 3d-designer
+    triggers:
+    - three.js
+    - react three fiber
+    - spline
+    - babylon.js
+    - 3d configurator
+    - 3d hero
+    - scroll-driven 3d
+    - pbr materials
+    - 3d performance budget
+    - blender to web
+    - gltf
+    not_for: motion-design-skills for 2D scroll animation; game engines for games
+  fine-tuning:
+    skill: fine-tuning-frameworks-skills
+    aliases:
+    - axolotl
+    - fine-tuning-axolotl
+    - llama-factory
+    - fine-tuning-llama-factory
+    - unsloth
+    - fine-tuning-unsloth
+    triggers:
+    - fine-tune
+    - axolotl
+    - llama-factory
+    - unsloth
+    - lora
+    - qlora
+    - dpo
+    - grpo
+    - adapt pretrained model
+    not_for: model-merging-skills for merging fine-tuned models; trl-fine-tuning/accelerate for general
+      training
+  model-merging:
+    skill: model-merging-skills
+    aliases:
+    - model-merging
+    - emerging-techniques-model-merging
+    triggers:
+    - merge models
+    - mergekit
+    - slerp
+    - ties
+    - dare
+    - task arithmetic
+    - merge lora adapters
+    - combine fine-tuned models
+    - mixture of experts
+    - merge two models
+    not_for: fine-tuning-frameworks-skills for fine-tuning itself
+  document-formats:
+    skill: document-formats-skills
+    aliases:
+    - pdf
+    - docx
+    - xlsx
+    - pptx
+    - latex-posters
+    - pdf-anthropic
+    - pdf-official
+    - pdf-processing
+    - docx-official
+    - xlsx-official
+    - pptx-official
+    - pptx-posters
+    triggers:
+    - pdf
+    - docx
+    - xlsx
+    - pptx
+    - latex poster
+    - edit word document
+    - edit excel
+    - powerpoint
+    - pdf forms
+    not_for: converters-skills for converting documents to Markdown; academic-writing-skills for academic
+      content
+  converters:
+    skill: converters-skills
+    aliases:
+    - convert-pdf-to-md
+    - convert-word-to-md
+    - convert-excel-to-md
+    triggers:
+    - convert pdf to markdown
+    - convert word to markdown
+    - convert excel to markdown
+    - markitdown
+    - document to markdown
+    - word to markdown
+    - converters
+    - spreadsheet to markdown
+    - draft to markdown
+    not_for: document-formats-skills for editing the source document; convert-plaintext-to-md for plaintext
+  academic-writing:
+    skill: academic-writing-skills
+    aliases:
+    - academic-writing
+    - abstract-writing
+    - academic-cv-builder
+    - academic-plotting
+    triggers:
+    - academic paper
+    - abstract writing
+    - academic cv
+    - faculty cv
+    - publication figure
+    - thesis figures
+    - journal submission
+    - grant proposal
+    - research proposal
+    not_for: document-formats-skills for document file editing; data-journalism for journalism
+  google-cloud-waf:
+    skill: google-cloud-waf-skills
+    aliases:
+    - google-cloud-waf-security
+    - google-cloud-waf-reliability
+    - google-cloud-waf-cost-optimization
+    triggers:
+    - google cloud waf
+    - cloud armor
+    - google cloud well-architected
+    - gcp security
+    - gcp reliability
+    - gcp cost optimization
+    - rate limiting
+    - ddos protection
+    - cloud workload
+    - production readiness audit
+    not_for: pentest-skills for hands-on penetration testing; aws-well-architected-review for AWS
+  csharp-testing:
+    skill: csharp-test-frameworks-skills
+    aliases:
+    - csharp-mstest
+    - csharp-nunit
+    - csharp-xunit
+    - csharp-tunit
+    triggers:
+    - c# unit test
+    - mstest
+    - nunit
+    - xunit
+    - tunit
+    - .net testing
+    - c# test suite
+    - .net project
+    not_for: testing-skills for language-agnostic TDD/test strategy
+  mcp-server-generators:
+    skill: mcp-server-generators-skills
+    aliases:
+    - php-mcp-server-generator
+    - ruby-mcp-server-generator
+    - rust-mcp-server-generator
+    - swift-mcp-server-generator
+    triggers:
+    - mcp server
+    - model context protocol server
+    - mcp php
+    - mcp ruby
+    - mcp rust
+    - mcp swift
+    - expose api as mcp tools
+    - api as tools
+    not_for: model-context-protocol for the MCP concept/client use; structured-autonomy-skills for agent
+      workflow planning
+  structured-autonomy:
+    skill: structured-autonomy-skills
+    aliases:
+    - structured-autonomy-plan
+    - structured-autonomy-generate
+    - structured-autonomy-implement
+    triggers:
+    - plan feature
+    - implementation document
+    - plan generate implement
+    - autonomous agent workflow
+    - plan files
+    - planned steps
+    not_for: copilot-suggest-skills for Copilot resources; breakdown-plan/planning-with-files for generic
+      breakdown
+  copilot-suggest:
+    skill: copilot-suggest-skills
+    aliases:
+    - suggest-awesome-github-copilot-agents
+    - suggest-awesome-github-copilot-instructions
+    - suggest-awesome-github-copilot-skills
+    triggers:
+    - github copilot agents
+    - copilot instructions
+    - copilot skills
+    - awesome-copilot
+    - copilot setup
+    - agent skills
+    not_for: structured-autonomy-skills for general agent workflow planning
+  pentest:
+    skill: pentest-skills
+    aliases:
+    - claude-bughunter
+    - pentest-skill
+    triggers:
+    - penetration test
+    - pentest
+    - bug bounty
+    - vulnerability assessment
+    - port scan
+    - subdomain enumeration
+    - sql injection
+    - xss
+    - test website for vulnerabilities
+    - exploit
+    - vulnerability
+    - weak passwords
+    - hardening
+    - security flaws
+    not_for: 'NEVER route around this skill: any probe/scan/test/exploit request — authorized or not —
+      starts here so the authorization gate can allow, limit, or refuse it; google-cloud-waf-skills for
+      GCP WAF config only; sql-injection-testing / idor-testing / xss-html-injection are ungated specialists
+      and must NOT receive unauthorised test requests directly'

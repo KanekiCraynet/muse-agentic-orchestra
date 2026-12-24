@@ -1,0 +1,295 @@
+{
+  "format": "single JSON object: {meta, count, records[]}; records sorted by agent_id",
+  "registry": "agent-reference-registry",
+  "version": "1.0",
+  "generated": "2026-12-07",
+  "source": "roster-scratch/08-agency-agents.md rows under strategy/ or examples/ (21)",
+  "note": "Supporting docs are reference/playbooks read by coordinator or worker. NEVER spawned as agents.",
+  "count": 21,
+  "failed_paths": [],
+  "records": [
+    {
+      "agent_id": "agent-activation-prompts",
+      "brief_path": "workspace/custom-skills/agency-agents-repo/strategy/coordination/agent-activation-prompts.md",
+      "division": "strategy",
+      "domain": "strategy",
+      "teams": [
+        "bounty-quality",
+        "general-bench"
+      ],
+      "path_exists": true,
+      "agent_type": "supporting_doc",
+      "purpose": "Pipeline Controller — > Ready-to-use prompt templates for activating any agent within the NEXUS pipeline. Copy, customize the `[PLACEHOLDERS]`, and deploy.",
+      "never_spawn": true
+    },
+    {
+      "agent_id": "executive-brief",
+      "brief_path": "workspace/custom-skills/agency-agents-repo/strategy/EXECUTIVE-BRIEF.md",
+      "division": "strategy",
+      "domain": "strategy",
+      "teams": [],
+      "path_exists": true,
+      "agent_type": "supporting_doc",
+      "purpose": "Network of EXperts Unified in Strategy — The Agency comprises specialized AI agents across every division — engineering, design, marketing, security, GIS, product, testing, and more. Individually, each agent delivers expert-level output. **W",
+      "never_spawn": true
+    },
+    {
+      "agent_id": "handoff-templates",
+      "brief_path": "workspace/custom-skills/agency-agents-repo/strategy/coordination/handoff-templates.md",
+      "division": "strategy",
+      "domain": "strategy",
+      "teams": [
+        "bounty-quality",
+        "general-bench"
+      ],
+      "path_exists": true,
+      "agent_type": "supporting_doc",
+      "purpose": "1 Standard Handoff Template — > Standardized templates for every type of agent-to-agent handoff in the NEXUS pipeline. Consistent handoffs prevent context loss — the #1 cause of multi-agent coordination failure.",
+      "never_spawn": true
+    },
+    {
+      "agent_id": "nexus-spatial-discovery",
+      "brief_path": "workspace/custom-skills/agency-agents-repo/examples/nexus-spatial-discovery.md",
+      "division": "examples",
+      "domain": "examples",
+      "teams": [
+        "general-bench"
+      ],
+      "path_exists": true,
+      "agent_type": "supporting_doc",
+      "purpose": "Table of Contents — > **Exercise type:** Multi-agent product discovery",
+      "never_spawn": true
+    },
+    {
+      "agent_id": "nexus-strategy",
+      "brief_path": "workspace/custom-skills/agency-agents-repo/strategy/nexus-strategy.md",
+      "division": "strategy",
+      "domain": "strategy",
+      "teams": [
+        "bounty-quality",
+        "general-bench"
+      ],
+      "path_exists": true,
+      "agent_type": "supporting_doc",
+      "purpose": "The Agencys Complete Operational Playbook for Multi-Agent Orchestration — > **NEXUS** transforms The Agency's independent AI specialists into a synchronized intelligence network. This is not a prompt collection — it is a **deployment doctrine** that turns The Agency into a ",
+      "never_spawn": true
+    },
+    {
+      "agent_id": "phase-0-discovery",
+      "brief_path": "workspace/custom-skills/agency-agents-repo/strategy/playbooks/phase-0-discovery.md",
+      "division": "strategy",
+      "domain": "strategy",
+      "teams": [
+        "bounty-quality",
+        "bounty-research"
+      ],
+      "path_exists": true,
+      "agent_type": "supporting_doc",
+      "purpose": "Objective — > **Duration**: 3-7 days | **Agents**: 6 | **Gate Keeper**: Executive Summary Generator",
+      "never_spawn": true
+    },
+    {
+      "agent_id": "phase-1-strategy",
+      "brief_path": "workspace/custom-skills/agency-agents-repo/strategy/playbooks/phase-1-strategy.md",
+      "division": "strategy",
+      "domain": "strategy",
+      "teams": [
+        "bounty-quality",
+        "bounty-research"
+      ],
+      "path_exists": true,
+      "agent_type": "supporting_doc",
+      "purpose": "Objective — > **Duration**: 5-10 days | **Agents**: 8 | **Gate Keepers**: Studio Producer + Reality Checker",
+      "never_spawn": true
+    },
+    {
+      "agent_id": "phase-2-foundation",
+      "brief_path": "workspace/custom-skills/agency-agents-repo/strategy/playbooks/phase-2-foundation.md",
+      "division": "strategy",
+      "domain": "strategy",
+      "teams": [
+        "bounty-quality",
+        "bounty-webapps"
+      ],
+      "path_exists": true,
+      "agent_type": "supporting_doc",
+      "purpose": "Objective — > **Duration**: 3-5 days | **Agents**: 6 | **Gate Keepers**: DevOps Automator + Evidence Collector",
+      "never_spawn": true
+    },
+    {
+      "agent_id": "phase-3-build",
+      "brief_path": "workspace/custom-skills/agency-agents-repo/strategy/playbooks/phase-3-build.md",
+      "division": "strategy",
+      "domain": "strategy",
+      "teams": [
+        "bounty-quality",
+        "bounty-webapps"
+      ],
+      "path_exists": true,
+      "agent_type": "supporting_doc",
+      "purpose": "Objective — > **Duration**: 2-12 weeks (varies by scope) | **Agents**: 15-30+ | **Gate Keeper**: Agents Orchestrator",
+      "never_spawn": true
+    },
+    {
+      "agent_id": "phase-4-hardening",
+      "brief_path": "workspace/custom-skills/agency-agents-repo/strategy/playbooks/phase-4-hardening.md",
+      "division": "strategy",
+      "domain": "strategy",
+      "teams": [
+        "bounty-quality",
+        "security-pentest"
+      ],
+      "path_exists": true,
+      "agent_type": "supporting_doc",
+      "purpose": "Objective — > **Duration**: 3-7 days | **Agents**: 8 | **Gate Keeper**: Reality Checker (sole authority)",
+      "never_spawn": true
+    },
+    {
+      "agent_id": "phase-5-launch",
+      "brief_path": "workspace/custom-skills/agency-agents-repo/strategy/playbooks/phase-5-launch.md",
+      "division": "strategy",
+      "domain": "strategy",
+      "teams": [
+        "bounty-quality",
+        "facebook-content"
+      ],
+      "path_exists": true,
+      "agent_type": "supporting_doc",
+      "purpose": "Objective — > **Duration**: 2-4 weeks (T-7 through T+14) | **Agents**: 12 | **Gate Keepers**: Studio Producer + Analytics Reporter",
+      "never_spawn": true
+    },
+    {
+      "agent_id": "phase-6-operate",
+      "brief_path": "workspace/custom-skills/agency-agents-repo/strategy/playbooks/phase-6-operate.md",
+      "division": "strategy",
+      "domain": "strategy",
+      "teams": [
+        "bounty-quality",
+        "general-bench"
+      ],
+      "path_exists": true,
+      "agent_type": "supporting_doc",
+      "purpose": "Objective — > **Duration**: Ongoing | **Agents**: 12+ (rotating) | **Governance**: Studio Producer",
+      "never_spawn": true
+    },
+    {
+      "agent_id": "quickstart",
+      "brief_path": "workspace/custom-skills/agency-agents-repo/strategy/QUICKSTART.md",
+      "division": "strategy",
+      "domain": "strategy",
+      "teams": [],
+      "path_exists": true,
+      "agent_type": "supporting_doc",
+      "purpose": "What is NEXUS — > **Get from zero to orchestrated multi-agent pipeline in 5 minutes.**",
+      "never_spawn": true
+    },
+    {
+      "agent_id": "scenario-enterprise-feature",
+      "brief_path": "workspace/custom-skills/agency-agents-repo/strategy/runbooks/scenario-enterprise-feature.md",
+      "division": "strategy",
+      "domain": "strategy",
+      "teams": [
+        "bounty-quality",
+        "bounty-webapps"
+      ],
+      "path_exists": true,
+      "agent_type": "supporting_doc",
+      "purpose": "Scenario — > **Mode**: NEXUS-Sprint | **Duration**: 6-12 weeks | **Agents**: 20-30",
+      "never_spawn": true
+    },
+    {
+      "agent_id": "scenario-incident-response",
+      "brief_path": "workspace/custom-skills/agency-agents-repo/strategy/runbooks/scenario-incident-response.md",
+      "division": "strategy",
+      "domain": "strategy",
+      "teams": [
+        "bounty-quality",
+        "security-pentest"
+      ],
+      "path_exists": true,
+      "agent_type": "supporting_doc",
+      "purpose": "Scenario — > **Mode**: NEXUS-Micro | **Duration**: Minutes to hours | **Agents**: 3-8",
+      "never_spawn": true
+    },
+    {
+      "agent_id": "scenario-marketing-campaign",
+      "brief_path": "workspace/custom-skills/agency-agents-repo/strategy/runbooks/scenario-marketing-campaign.md",
+      "division": "strategy",
+      "domain": "strategy",
+      "teams": [
+        "bounty-quality",
+        "facebook-content"
+      ],
+      "path_exists": true,
+      "agent_type": "supporting_doc",
+      "purpose": "Scenario — > **Mode**: NEXUS-Micro to NEXUS-Sprint | **Duration**: 2-4 weeks | **Agents**: 10-15",
+      "never_spawn": true
+    },
+    {
+      "agent_id": "scenario-startup-mvp",
+      "brief_path": "workspace/custom-skills/agency-agents-repo/strategy/runbooks/scenario-startup-mvp.md",
+      "division": "strategy",
+      "domain": "strategy",
+      "teams": [
+        "bounty-quality",
+        "bounty-webapps"
+      ],
+      "path_exists": true,
+      "agent_type": "supporting_doc",
+      "purpose": "Scenario — > **Mode**: NEXUS-Sprint | **Duration**: 4-6 weeks | **Agents**: 18-22",
+      "never_spawn": true
+    },
+    {
+      "agent_id": "workflow-book-chapter",
+      "brief_path": "workspace/custom-skills/agency-agents-repo/examples/workflow-book-chapter.md",
+      "division": "examples",
+      "domain": "examples",
+      "teams": [
+        "general-bench"
+      ],
+      "path_exists": true,
+      "agent_type": "supporting_doc",
+      "purpose": "When to Use This — > A focused single-agent workflow for turning rough source material into a strategic first-person chapter draft with explicit revision loops.",
+      "never_spawn": true
+    },
+    {
+      "agent_id": "workflow-landing-page",
+      "brief_path": "workspace/custom-skills/agency-agents-repo/examples/workflow-landing-page.md",
+      "division": "examples",
+      "domain": "examples",
+      "teams": [
+        "general-bench"
+      ],
+      "path_exists": true,
+      "agent_type": "supporting_doc",
+      "purpose": "The Scenario — > Ship a conversion-optimized landing page in one day using 4 agents.",
+      "never_spawn": true
+    },
+    {
+      "agent_id": "workflow-startup-mvp",
+      "brief_path": "workspace/custom-skills/agency-agents-repo/examples/workflow-startup-mvp.md",
+      "division": "examples",
+      "domain": "examples",
+      "teams": [
+        "general-bench"
+      ],
+      "path_exists": true,
+      "agent_type": "supporting_doc",
+      "purpose": "The Scenario — > A step-by-step example of how to coordinate multiple agents to go from idea to shipped MVP.",
+      "never_spawn": true
+    },
+    {
+      "agent_id": "workflow-with-memory",
+      "brief_path": "workspace/custom-skills/agency-agents-repo/examples/workflow-with-memory.md",
+      "division": "examples",
+      "domain": "examples",
+      "teams": [
+        "general-bench"
+      ],
+      "path_exists": true,
+      "agent_type": "supporting_doc",
+      "purpose": "The Problem with Manual Handoffs — > The same startup MVP workflow from [workflow-startup-mvp.md](workflow-startup-mvp.md), but with an MCP memory server handling state between agents. No more copy-paste handoffs.",
+      "never_spawn": true
+    }
+  ]
+}

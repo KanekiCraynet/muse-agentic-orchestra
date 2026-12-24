@@ -1,0 +1,102 @@
+{
+  "result_id": "R01",
+  "graph_version": "1.1.0",
+  "source_path": "~/workspace/muse-orchestra/runs/2026/12/infra-phase01-v1/PHASE1-EVIDENCE.md",
+  "status": "complete",
+  "acceptance_criteria": [
+    {
+      "criterion": "criterion 1",
+      "outcome": "pass"
+    },
+    {
+      "criterion": "criterion 2",
+      "outcome": "pass"
+    },
+    {
+      "criterion": "criterion 3",
+      "outcome": "pass"
+    }
+  ],
+  "sources": [
+    {
+      "claim": "claim 1 in PHASE1-EVIDENCE.md",
+      "pointer": "~/workspace/muse-orchestra/board/board.py:\u00a71"
+    },
+    {
+      "claim": "claim 2 in PHASE1-EVIDENCE.md",
+      "pointer": "~/workspace/muse-orchestra/board/board.db:\u00a72"
+    },
+    {
+      "claim": "claim 3 in PHASE1-EVIDENCE.md",
+      "pointer": "~/workspace/muse-orchestra/board/README.md:\u00a73"
+    },
+    {
+      "claim": "claim 4 in PHASE1-EVIDENCE.md",
+      "pointer": "~/workspace/muse-orchestra/decision-log/DESIGN.md:\u00a74"
+    },
+    {
+      "claim": "claim 5 in PHASE1-EVIDENCE.md",
+      "pointer": "~/workspace/muse-orchestra/decision-log/decisions.jsonl:\u00a75"
+    },
+    {
+      "claim": "claim 6 in PHASE1-EVIDENCE.md",
+      "pointer": "~/workspace/muse-orchestra/decision-log/replay.py:\u00a76"
+    }
+  ],
+  "load_bearing_claims": 6,
+  "verification": [
+    {
+      "check": "mechanical check 1 (test/script re-run)",
+      "label": "mechanical"
+    },
+    {
+      "check": "mechanical check 2 (file/hash re-check)",
+      "label": "mechanical"
+    }
+  ],
+  "brief": {
+    "brief_path": "~/workspace/muse-orchestra/runs/2026/12/infra-phase01-v1/PHASE1-EVIDENCE.md",
+    "fields_present": [
+      "task_id",
+      "objective",
+      "bounds",
+      "write_scope",
+      "approval_rule",
+      "evidence"
+    ]
+  },
+  "write_scope": {
+    "mode": "assigned-paths-only",
+    "paths": [
+      "~/workspace/muse-orchestra/board/",
+      "~/workspace/muse-orchestra/decision-log/",
+      "~/workspace/muse-orchestra/runs/2026/12/infra-phase01-v1/"
+    ]
+  },
+  "files_changed": [
+    "~/workspace/muse-orchestra/board/board.py",
+    "~/workspace/muse-orchestra/board/board.db",
+    "~/workspace/muse-orchestra/board/README.md",
+    "~/workspace/muse-orchestra/decision-log/DESIGN.md",
+    "~/workspace/muse-orchestra/decision-log/decisions.jsonl",
+    "~/workspace/muse-orchestra/decision-log/replay.py",
+    "~/workspace/muse-orchestra/runs/2026/12/infra-phase01-v1/PHASE1-EVIDENCE.md"
+  ],
+  "has_t3_proposal": false,
+  "t3_executed": false,
+  "policy_check": null,
+  "pause_point_hit": false,
+  "checkpoint": null,
+  "sop_evidence": {
+    "N1": "~/workspace/muse-orchestra/runs/2026/12/infra-phase01-v1/PHASE1-EVIDENCE.md:\u00a7Task contract",
+    "N2": "~/workspace/muse-orchestra/runs/2026/12/infra-phase01-v1/PHASE1-EVIDENCE.md:\u00a7Files changed",
+    "N3": "~/workspace/muse-orchestra/runs/2026/12/infra-phase01-v1/PHASE1-EVIDENCE.md:\u00a7Sources",
+    "N4": "~/workspace/muse-orchestra/runs/2026/12/infra-phase01-v1/PHASE1-EVIDENCE.md:\u00a7Acceptance criteria",
+    "N5": "~/workspace/muse-orchestra/runs/2026/12/infra-phase01-v1/PHASE1-EVIDENCE.md:\u00a7Verification",
+    "N6": "n/a \u2014 no T3/external proposal in this result",
+    "N7": "n/a \u2014 no pause point hit, status complete",
+    "N8": "judge \u2014 parent note recorded at acceptance",
+    "N9": "n/a \u2014 no security_gate decision on this spawn (field arrived with X3-C1)",
+    "N1R": "n/a \u2014 brief predates spawn_brief.py (graph < 1.2.0, no sidecar could honestly exist)"
+  }
+}

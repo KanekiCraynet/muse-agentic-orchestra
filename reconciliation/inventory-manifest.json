@@ -1,0 +1,213 @@
+{
+  "generated_at": "2026-12-09T08:00:26+0000",
+  "method": "sha256 of each file in MANIFEST_FILES (reconcile.py); rebuild with reconcile.py --init-manifest after a legitimate edit",
+  "file_count": 41,
+  "missing_at_build": [],
+  "files": [
+    {
+      "path": "workspace/custom-skills/INDEX.md",
+      "sha256": "d00b78ca8817a2269adbddf23dae5cb88d1489e4bac856196f705c4cb6682516",
+      "bytes": 40528
+    },
+    {
+      "path": "workspace/custom-skills/TEAM-ROSTER.md",
+      "sha256": "0a9d64e002761594f0a48d2f1861313c6d36177bac9f6484b0280ab12b0217d2",
+      "bytes": 79202
+    },
+    {
+      "path": "workspace/muse-config/BACKLOG.md",
+      "sha256": "814940a82eaf7b17db33e77be816f263d5fefc4f615bc9a312749de77f24468b",
+      "bytes": 6140
+    },
+    {
+      "path": "workspace/muse-config/README.md",
+      "sha256": "e48be389723687197f9ce000ad6b0cf74f7ce9fbf0f951c6e2c10b8b73de6eae",
+      "bytes": 7727
+    },
+    {
+      "path": "workspace/muse-config/manifest.yaml",
+      "sha256": "dd352bad77f15db0c6198bff5df3a42d7cf317d782f97596a82874eeb2bd761a",
+      "bytes": 1677
+    },
+    {
+      "path": "workspace/muse-config/modules/muse-communication.md",
+      "sha256": "2a2547ae606099488811bc46a1b4a786890215adddaa9537088443e686fe89eb",
+      "bytes": 2957
+    },
+    {
+      "path": "workspace/muse-config/modules/muse-connectors.md",
+      "sha256": "d79ea58bba4bf572954310cd1e985691ed6df48742e8e14f8ffd5ebac731c509",
+      "bytes": 3183
+    },
+    {
+      "path": "workspace/muse-config/modules/muse-identity.md",
+      "sha256": "d381881b34344bf12a7fde63eff18f99e47e37470ce95a1524235ca2106f2834",
+      "bytes": 1854
+    },
+    {
+      "path": "workspace/muse-config/modules/muse-jobs.md",
+      "sha256": "151159c67c3ca99908961771570ab1938f4919d3c4df9016e0960779e77f7cae",
+      "bytes": 13500
+    },
+    {
+      "path": "workspace/muse-config/modules/muse-memory-workflow.md",
+      "sha256": "bf664e73f88a18680dbc8ed0f8d6dd8a2deedc2a4ed74a5fe4f47a1aee3fbad3",
+      "bytes": 16885
+    },
+    {
+      "path": "workspace/muse-config/modules/muse-orchestra.md",
+      "sha256": "e5e0c8aa5a09048ae760bca4698ad2bbb9081b0aaf19216b901008c1fe289fc8",
+      "bytes": 4157
+    },
+    {
+      "path": "workspace/muse-config/modules/muse-safety-gates.md",
+      "sha256": "fadb8d5ede345cd97bf46b1314a5d77702b3ef537419542ef0cfcea4313cd1e0",
+      "bytes": 3914
+    },
+    {
+      "path": "workspace/muse-config/modules/muse-skills-registry.md",
+      "sha256": "d4530cff714946f4ad5c476a344f56540eca5aceea28060079026d40475318a7",
+      "bytes": 4230
+    },
+    {
+      "path": "workspace/muse-config/schema.json",
+      "sha256": "22e1c242bd1180e1d545b2f475b2a5549c0a6b24a56148a26a34e75fb0fef658",
+      "bytes": 1285
+    },
+    {
+      "path": "workspace/muse-config/validate.py",
+      "sha256": "ae9d936418d7315ebfc6a760fcf118fd00242dd07a456802bb902699af69cdee",
+      "bytes": 8477
+    },
+    {
+      "path": "workspace/muse-orchestra/AGENTS.md",
+      "sha256": "8b3c2d053c3523d67899b677432e4304aa08074fda61fbb05bd7eed39d326b7c",
+      "bytes": 6542
+    },
+    {
+      "path": "workspace/muse-orchestra/BACKLOG.md",
+      "sha256": "8922dcc503a43537c2b6a57c63643293a5c38d4b7e314e5dcae49676c47b16a9",
+      "bytes": 44729
+    },
+    {
+      "path": "workspace/muse-orchestra/ORCHESTRA-PLAYBOOK.md",
+      "sha256": "9beb60bb14a3cb448dc9cfb429fb08a939972796f4d1302f4be9f7f68d00083a",
+      "bytes": 55614
+    },
+    {
+      "path": "workspace/muse-orchestra/README.md",
+      "sha256": "94a1c9a101bada0ae9055083cffc73952f415dbc8c4ef1feea4b7ba57b0c275a",
+      "bytes": 4621
+    },
+    {
+      "path": "workspace/muse-orchestra/board/README.md",
+      "sha256": "c4ffca5b168031375eeec143bef643226098c4ce4e051737b700bed2b2be1e19",
+      "bytes": 2376
+    },
+    {
+      "path": "workspace/muse-orchestra/board/board.py",
+      "sha256": "c85f49b2f1d69e08109d90f7631a79b0f40c69fd9a36d511f9ceeeb072c3e2ed",
+      "bytes": 6034
+    },
+    {
+      "path": "workspace/muse-orchestra/config/agent-registry.json",
+      "sha256": "1157b7317a5fffb31ad327017548434a279c7f1d0c3d610cf3d9c195eec0fbdd",
+      "bytes": 534059
+    },
+    {
+      "path": "workspace/muse-orchestra/config/domain-routing.yaml",
+      "sha256": "cfd7a3f45230402f790b20fa06ee43ba3483418b395b73ed6b44264a20cbdefd",
+      "bytes": 19298
+    },
+    {
+      "path": "workspace/muse-orchestra/config/orchestra-policy.yaml",
+      "sha256": "25100ad1a6a37ccbada71ed1e6cb6ba198515b66003eacd405e892dc16c325cc",
+      "bytes": 6056
+    },
+    {
+      "path": "workspace/muse-orchestra/config/skill-registry.json",
+      "sha256": "d8f3ccaed67ed34399239c656c2ea157917c432a9997dec8da8e1e0cf01fd905",
+      "bytes": 2640440
+    },
+    {
+      "path": "workspace/muse-orchestra/config/skill-routing-map.yaml",
+      "sha256": "0ca68cf7b95d8f2604f4ddd1fd71423bc2417c7cf3360e76f373fd0cd9c2ea8e",
+      "bytes": 12458
+    },
+    {
+      "path": "workspace/muse-orchestra/config/tool-registry.json",
+      "sha256": "093a02337f5c880a6e132a1e3b87dc26266355e2d5cd61d1683cd47acaa09110",
+      "bytes": 71546
+    },
+    {
+      "path": "workspace/muse-orchestra/contracts/APPROVAL-RECEIPT.md",
+      "sha256": "8a26a4d5b7ac5e8514e880242cfafb95e7f99da173557dc0100084a1eb3fb808",
+      "bytes": 1891
+    },
+    {
+      "path": "workspace/muse-orchestra/contracts/HANDOFF-PACKET.md",
+      "sha256": "3294f47a7634c9a2a49ae4a8faefb35a18bd4b33ae24d80b9d65f6fe581015a0",
+      "bytes": 1931
+    },
+    {
+      "path": "workspace/muse-orchestra/contracts/RESULT-CONTRACT.md",
+      "sha256": "08455b61da6c55298c0f6b60ef4281e365358b0f772e9a0d75a7070c59fbe23f",
+      "bytes": 2564
+    },
+    {
+      "path": "workspace/muse-orchestra/contracts/TASK-CONTRACT.md",
+      "sha256": "4d9cee784cdff84629c9bb08efa94e5766ca381a7092004c42d7b33fa906ce96",
+      "bytes": 3324
+    },
+    {
+      "path": "workspace/muse-orchestra/contracts/UNIVERSAL-WRAPPER.md",
+      "sha256": "e405ef28ce6177f15cc3fe2e6a52976f611e72b9bd418c8ce06b2b36d5edc1d0",
+      "bytes": 2375
+    },
+    {
+      "path": "workspace/muse-orchestra/contracts/agent-card.schema.json",
+      "sha256": "55370f6584cc6da51e36c11e15e1c81fb91b4bd73dadf431dd2f1bd44ce9e3e0",
+      "bytes": 1689
+    },
+    {
+      "path": "workspace/muse-orchestra/contracts/render_brief.py",
+      "sha256": "4284217f85b9b7b6f37f487902a7ccd3a4da83e0155fcce28335c00fec4a8936",
+      "bytes": 6067
+    },
+    {
+      "path": "workspace/muse-orchestra/contracts/task.schema.json",
+      "sha256": "1712dd5fdad7c36c6f8e6da96190f38ef36aa4f02ad7364de2fde0beaae930c8",
+      "bytes": 3313
+    },
+    {
+      "path": "workspace/muse-orchestra/decision-log/DESIGN.md",
+      "sha256": "a65032520fa6132b3ba09b598eb65dbf4e774d578d9681a3770e1b0046bb732f",
+      "bytes": 4755
+    },
+    {
+      "path": "workspace/muse-orchestra/decision-log/replay.py",
+      "sha256": "2f3f5d41c5b4e6d7962e3fb257eed97b1cac794e3c7ba9e95e900eb85ae953a9",
+      "bytes": 3554
+    },
+    {
+      "path": "workspace/muse-orchestra/lessons/LESSONS.md",
+      "sha256": "b71489bc2f2e2eeb5e260b2eda763b6c16b7fbe8159f32eabc0f2e6ec093f48e",
+      "bytes": 48036
+    },
+    {
+      "path": "workspace/muse-orchestra/reconciliation/reconcile.py",
+      "sha256": "60a6183d28d3b16f8fd39539d5d085bcf1c3c9c79a0fdc4cc198821db5957b71",
+      "bytes": 23970
+    },
+    {
+      "path": "workspace/muse-orchestra/skill-manifest/check-manifest.py",
+      "sha256": "e822968f1a83e9ad7c54a4da344d2a115b1a74f1a737b7faa3ac99700ede734b",
+      "bytes": 7101
+    },
+    {
+      "path": "workspace/muse-orchestra/skill-manifest/manifest.json",
+      "sha256": "d52b598bacab1597b1e6f7af051ce92424ed3ca6c2971cb0de493512cf4d010f",
+      "bytes": 1123681
+    }
+  ]
+}
