@@ -314,19 +314,27 @@ def check_files(manifest: dict) -> dict:
 
 def check_counts(snapshot: dict, live: dict | None, replay: dict) -> dict:
     """Compare live counts vs snapshot. `live` comes from the calling
-    agent (connector/tool reads); None means 'not collected this run'."""
+    agent (connector/tool reads); None means 'not collected this run'.
+    The decision-log replay comparison runs either way: returning early
+    on live=None used to skip it, so replay drift could report
+    ZERO DRIFT. Uncollected counts are reported in not_collected and
+    counted as drift by do_check — an unchecked count is not a match."""
     result = {"compared": [], "not_collected": [], "replay": replay}
-    snap_counts = snapshot.get("counts", {})
-    if live is None:
-        result["not_collected"] = sorted(snap_counts.keys())
-        return result
+    snap_counts = snapshot.get("counts", {}) if isinstance(snapshot, dict) else {}
+    live = live if isinstance(live, dict) else None
     for key in sorted(snap_counts.keys()):
         if key in ("decision_log_events", "decision_log_facts"):
             continue  # covered by the replay check below, not by live input
-        if key not in live:
+        if live is None or key not in live:
             result["not_collected"].append(key)
             continue
         snap_v, live_v = snap_counts[key], live[key]
+        if not isinstance(live_v, int) or isinstance(live_v, bool) \
+                or not isinstance(snap_v, int) or isinstance(snap_v, bool):
+            result["compared"].append(
+                {"key": key, "snapshot": snap_v, "live": live_v,
+                 "delta": None, "status": "invalid-live-count"})
+            continue
         delta = live_v - snap_v
         row = {"key": key, "snapshot": snap_v, "live": live_v, "delta": delta,
                "status": "match" if delta == 0 else
@@ -340,13 +348,21 @@ def check_counts(snapshot: dict, live: dict | None, replay: dict) -> dict:
     # Decision-log replay cross-check (the deeper fix, B2): the replay
     # count must equal the snapshot AND be gapless; replay itself reports
     # gaps via event_count vs fact_count only when retracts exist, so also
-    # compare against the live-supplied values when present.
+    # compare against the live-supplied values when present. This runs
+    # regardless of whether live counts were collected.
     if replay.get("status") == "ok":
         for key, rkey in (("decision_log_events", "event_count"),
                           ("decision_log_facts", "fact_count")):
             snap_v = snap_counts.get(key)
             live_v = replay.get(rkey)
-            if snap_v is None or live_v is None:
+            if snap_v is None:
+                continue
+            if not isinstance(live_v, int) or isinstance(live_v, bool) \
+                    or not isinstance(snap_v, int) or isinstance(snap_v, bool):
+                result["compared"].append({
+                    "key": key, "snapshot": snap_v, "live": live_v,
+                    "delta": None, "status": "invalid-replay-count",
+                    "source": "decision-log replay (replay.py)"})
                 continue
             delta = live_v - snap_v
             result["compared"].append({
@@ -354,8 +370,10 @@ def check_counts(snapshot: dict, live: dict | None, replay: dict) -> dict:
                 "status": "match" if delta == 0 else
                           ("records-missing" if delta < 0 else "records-added"),
                 "source": "decision-log replay (replay.py)"})
+    # replay check-failed: do_check already counts it as a drift item;
+    # listing the decision-log keys as not_collected too would double-count.
+    result["not_collected"] = sorted(set(result["not_collected"]))
     return result
-
 
 def do_check(manifest_path: Path, snapshot_path: Path,
              live: dict | None, report_path: Path | None) -> tuple[dict, int]:
@@ -367,7 +385,8 @@ def do_check(manifest_path: Path, snapshot_path: Path,
     replay = run_replay()
     counts = check_counts(snapshot, live, replay)
     n_file_drift = len(files["changed"]) + len(files["missing"])
-    n_count_drift = sum(1 for r in counts["compared"] if r["status"] != "match")
+    n_count_drift = (sum(1 for r in counts["compared"] if r["status"] != "match")
+                     + len(counts["not_collected"]))
     n_replay_failed = 1 if replay.get("status") == "check-failed" else 0
     report = {
         "job": "B3/B8 weekly bounded-drift reconciliation",
@@ -382,6 +401,7 @@ def do_check(manifest_path: Path, snapshot_path: Path,
             "files_unsettled_not_counted_as_drift": len(files["unsettled"]),
             "files_ok": files["ok"],
             "count_discrepancies": n_count_drift,
+            "counts_not_collected": counts["not_collected"],
             "replay_check_failed": bool(n_replay_failed),
             "total_drift_items": n_file_drift + n_count_drift + n_replay_failed,
             "verdict": "DRIFT" if (n_file_drift + n_count_drift + n_replay_failed) else "ZERO DRIFT",

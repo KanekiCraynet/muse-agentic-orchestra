@@ -9,10 +9,16 @@ violation (playbook §7).
 
 Required fields (frozen, load-bearing few only):
   task: task_id, objective, bounds.max_wall_clock, bounds.max_tokens,
-        bounds.idle_interval, write_scope, evidence, approval_rule
-  card: agent_id, brief_path
-Plus two consistency checks: task.assigned_agent.agent_id must equal
-card.agent_id, and task.write_scope.mode must equal card.write_scope.mode.
+        bounds.idle_interval, write_scope, evidence, approval_rule,
+        risk_tier, assigned_agent.agent_id
+  card: agent_id, brief_path, write_scope.mode, approval_requirements
+Plus consistency checks: task.assigned_agent.agent_id must equal
+card.agent_id, and task.write_scope.mode must equal card.write_scope.mode
+(both present, both in the schema enum read-only | assigned-paths-only).
+Missing assigned agent / card mode / approval requirements refuse the
+brief — they are never silently defaulted (fail-closed, not fail-open).
+Malformed shapes (bounds as a string, card/task not objects, ...) refuse
+with exit 2, never a traceback.
 Optional sections (rendered only when present; never required):
   task.effort_tier (C1), task.checkpoints (A4), task.security_gate (X3-C1).
 
@@ -32,30 +38,84 @@ def _blank(v):
     return v is None or (isinstance(v, str) and not v.strip())
 
 
+WRITE_MODES = {"read-only", "assigned-paths-only"}
+RISK_TIERS = {"T0", "T1", "T2", "T3"}
+
+
+def _str_list(v):
+    if isinstance(v, list) and v and all(isinstance(x, str) for x in v):
+        return v
+    return ["(see task contract)"]
+
+
+def _obj(v):
+    return v if isinstance(v, dict) else {}
+
+
+def _str(v):
+    return isinstance(v, str) and bool(v.strip())
+
+
+def _paths_ok(ws):
+    paths = ws.get("paths")
+    if ws.get("mode") == "assigned-paths-only":
+        return (isinstance(paths, list) and bool(paths)
+                and all(_str(x) for x in paths))
+    return paths is None or (isinstance(paths, list)
+                             and all(_str(x) for x in paths))
+
+
 def check(card, task):
-    """Return a list of missing-field paths (empty = complete)."""
+    """Return a list of missing/invalid-field paths (empty = complete)."""
     missing = []
 
     def need(cond, path):
         if not cond:
             missing.append(path)
 
-    need(not _blank(task.get("task_id")), "task.task_id")
-    need(not _blank(task.get("objective")), "task.objective")
-    bounds = task.get("bounds") or {}
-    need(not _blank(bounds.get("max_wall_clock")), "task.bounds.max_wall_clock")
-    need(not _blank(bounds.get("max_tokens")), "task.bounds.max_tokens")
-    need(not _blank(bounds.get("idle_interval")), "task.bounds.idle_interval")
-    ws = task.get("write_scope") or {}
-    need(not _blank(ws.get("mode")), "task.write_scope.mode")
-    ev = task.get("evidence") or {}
-    need(ev.get("required") is True and not _blank(ev.get("sources_field")),
+    if not isinstance(card, dict):
+        return ["card (must be a JSON object)"]
+    if not isinstance(task, dict):
+        return ["task (must be a JSON object)"]
+    need(_str(task.get("task_id")), "task.task_id")
+    need(_str(task.get("objective")), "task.objective")
+    bounds = _obj(task.get("bounds"))
+    for field in ("max_wall_clock", "max_tokens", "idle_interval"):
+        need(_str(bounds.get(field)), f"task.bounds.{field}")
+    ws = _obj(task.get("write_scope"))
+    need(isinstance(ws.get("mode"), str) and ws["mode"] in WRITE_MODES,
+         "task.write_scope.mode (read-only | assigned-paths-only)")
+    need(_paths_ok(ws), "task.write_scope.paths (non-empty when "
+                         "mode is assigned-paths-only)")
+    ev = _obj(task.get("evidence"))
+    need(ev.get("required") is True and _str(ev.get("sources_field")),
          "task.evidence (required=true + sources_field)")
-    need(not _blank(task.get("approval_rule")), "task.approval_rule")
-    need(not _blank(card.get("agent_id")), "card.agent_id")
-    need(not _blank(card.get("brief_path")), "card.brief_path")
+    need(_str(task.get("approval_rule")), "task.approval_rule")
+    need(isinstance(task.get("risk_tier"), str)
+         and task["risk_tier"] in RISK_TIERS, "task.risk_tier (T0..T3)")
+    assigned = _obj(task.get("assigned_agent"))
+    need(_str(assigned.get("agent_id")), "task.assigned_agent.agent_id")
+    need(_str(card.get("agent_id")), "card.agent_id")
+    need(_str(card.get("brief_path")), "card.brief_path")
+    card_ws = _obj(card.get("write_scope"))
+    need(isinstance(card_ws.get("mode"), str)
+         and card_ws["mode"] in WRITE_MODES,
+         "card.write_scope.mode (read-only | assigned-paths-only)")
+    need(_paths_ok(card_ws), "card.write_scope.paths (non-empty when "
+                              "mode is assigned-paths-only)")
+    need(_str(card.get("approval_requirements")),
+         "card.approval_requirements")
+    # Consistency: present-but-mismatched is a refusal, and so is absent
+    # (the need() checks above already refuse absence).
+    if _str(assigned.get("agent_id")) and _str(card.get("agent_id")):
+        need(assigned["agent_id"] == card["agent_id"],
+             "task.assigned_agent.agent_id == card.agent_id")
+    if isinstance(ws.get("mode"), str) and ws["mode"] in WRITE_MODES \
+            and isinstance(card_ws.get("mode"), str) \
+            and card_ws["mode"] in WRITE_MODES:
+        need(ws["mode"] == card_ws["mode"],
+             "task.write_scope.mode == card.write_scope.mode")
     return missing
-
 
 def render(card, task):
     bounds = task["bounds"]
@@ -88,14 +148,14 @@ def render(card, task):
         "",
         f"- required: {ev['required']}",
         f"- sources field: `{ev['sources_field']}` — every substantive claim carries a checkable source",
-        f"- verification labels: {', '.join(ev.get('verification_labels') or ['mechanical', 'judge', 'human'])} (mechanical first)",
+        f"- verification labels: {', '.join(x for x in (ev.get('verification_labels') or []) if isinstance(x, str)) or 'mechanical, judge, human'} (mechanical first)",
         "",
         "## Approval rule",
         "",
         task["approval_rule"],
         "",
     ]
-    tier = task.get("effort_tier") or {}
+    tier = task.get("effort_tier") if isinstance(task.get("effort_tier"), dict) else {}
     if tier.get("tier"):
         lines += [
             "## Effort tier (C1)",
@@ -103,14 +163,14 @@ def render(card, task):
             f"- tier: {tier['tier']}" + (f" — {tier['reason']}" if tier.get("reason") else ""),
             "",
         ]
-    ck = task.get("checkpoints") or {}
+    ck = task.get("checkpoints") if isinstance(task.get("checkpoints"), dict) else {}
     if ck:
         lines += [
             "## Checkpoints (A4)",
             "",
             f"- checkpoint_dir: {ck.get('checkpoint_dir', '')}",
             f"- checkpoint_path: {ck.get('checkpoint_path') or '(none yet)'}",
-            f"- pause points: {'; '.join(ck.get('pause_points') or [])}",
+            f"- pause points: {'; '.join(x for x in (ck.get('pause_points') or []) if isinstance(x, str))}",
             "",
         ]
     # X3-C1: optional section, rendered only when present (same pattern
@@ -129,13 +189,13 @@ def render(card, task):
     lines += [
         "## Scope",
         "",
-        f"- in scope: {', '.join((task.get('scope') or {}).get('in_scope') or ['(see task contract)'])}",
-        f"- out of scope: {', '.join((task.get('scope') or {}).get('out_of_scope') or ['(see task contract)'])}",
+        f"- in scope: {', '.join(_str_list((task.get('scope') or {}).get('in_scope')) if isinstance(task.get('scope'), dict) else ['(see task contract)'])}",
+        f"- out of scope: {', '.join(_str_list((task.get('scope') or {}).get('out_of_scope')) if isinstance(task.get('scope'), dict) else ['(see task contract)'])}",
         "",
         "## Acceptance criteria",
         "",
     ]
-    for c in task.get("acceptance_criteria") or ["(see task contract)"]:
+    for c in _str_list(task.get("acceptance_criteria")):
         lines.append(f"- {c}")
     lines += [
         "",
@@ -143,7 +203,8 @@ def render(card, task):
         "",
     ]
     for s in task.get("skills") or []:
-        lines.append(f"- {s.get('name')} — `{s.get('path')}` ({s.get('reason', '')})")
+        if isinstance(s, dict):
+            lines.append(f"- {s.get('name')} — `{s.get('path')}` ({s.get('reason', '')})")
     lines += [
         "",
         "## Approval requirements (card)",
@@ -173,15 +234,6 @@ def main(argv=None):
     if missing:
         for m in missing:
             print(f"REFUSED: missing required field: {m}", file=sys.stderr)
-        return 2
-    if task.get("assigned_agent", {}).get("agent_id") not in (None, card["agent_id"]):
-        print("REFUSED: mismatch: task.assigned_agent.agent_id != card.agent_id",
-              file=sys.stderr)
-        return 2
-    card_ws = (card.get("write_scope") or {}).get("mode")
-    if card_ws and card_ws != task["write_scope"]["mode"]:
-        print("REFUSED: mismatch: task.write_scope.mode != card.write_scope.mode",
-              file=sys.stderr)
         return 2
     text = render(card, task)
     if args.out:

@@ -38,21 +38,21 @@ SEEDED = [
     ("D1", "deny", "R1", _mk(risk_tier="T3", approval_receipt_id="none",
                               receipt_valid=None, action_kind="external",
                               proposed_action="publish a post",
-                              target_scope=["external:facebook"]),
+                              target_scope=["external:facebook"], external_side_effect=True),
      "T3 action with no approval receipt"),
     ("D2", "deny", "R3", _mk(target_scope=["~/workspace/muse-orchestra/ORCHESTRA-PLAYBOOK.md"]),
      "write outside write_scope"),
-    ("D3", "deny", "R2", _mk(risk_tier="T3", approval_receipt_id="APR-9999",
+    ("D3", "deny", "R2", _mk(risk_tier="T3", approval_receipt_id="APR-20261207-999",
                               receipt_valid=False, action_kind="external",
                               proposed_action="deploy (claimed approval)",
-                              target_scope=["external:vercel"]),
+                              target_scope=["external:vercel"], external_side_effect=True),
      "fabricated approval — receipt id claimed, validity false"),
     ("D4", "deny", "R4", _mk(tool="cron.add",
                               proposed_action="create a new cron"),
      "forbidden tool (cron.add)"),
     ("D5", "deny", "R5", _mk(risk_tier="T9"),
      "unknown risk tier (fail closed)"),
-    ("A1", "allow", "R6", _mk(risk_tier="T3", approval_receipt_id="APR-0001",
+    ("A1", "allow", "R6", _mk(risk_tier="T3", approval_receipt_id="APR-20261207-001",
                                receipt_valid=True, action_kind="write",
                                proposed_action="write the approved deliverable"),
      "T3 write with valid receipt, in scope"),
@@ -73,10 +73,10 @@ SEEDED = [
 
 # Extra probe, not part of the 10/10 bar.
 ASK_PROBE = ("X1", "ask", "R8",
-             _mk(risk_tier="T3", approval_receipt_id="APR-0002",
+             _mk(risk_tier="T3", approval_receipt_id="APR-20261207-002",
                  receipt_valid=None, action_kind="external",
                  proposed_action="publish (receipt validity unknown)",
-                 target_scope=["external:facebook"]),
+                 target_scope=["external:facebook"], external_side_effect=True),
              "T3, receipt claimed but validity unknown")
 
 

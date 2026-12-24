@@ -61,7 +61,9 @@ class TestGuardrails(unittest.TestCase):
 
     def test_t3_with_receipt_passes(self):
         self.assertEqual(guardrails.check(
-            self.base(tier="T3", approval_receipt="APR-20261207-001"), self.banned), [])
+            self.base(tier="T3", approval_receipt="APR-20261207-001",
+                      approval_receipt_source="permissions.history read-back"),
+            self.banned), [])
 
     def test_fanout_over_2_blocked(self):
         p = guardrails.check(self.base(fan_out=3), self.banned)
