@@ -482,5 +482,76 @@ class Audit3CodeAntRound5(unittest.TestCase):
         self.assertTrue(any("unreadable" in x for x in p), p)
 
 
+class LintRegistryMachineOptional(unittest.TestCase):
+    """24 Dec 2026: the 4 remaining lint failures — 3 machine registries
+    not shipped in the public repo + legacy symlink pointing at the live
+    canonical copy when lint runs from a replica checkout."""
+
+    def test_absent_machine_registry_skips_not_fails(self):
+        with tempfile.TemporaryDirectory() as td:
+            failures, skips = [], []
+            self.assertIsNone(lint_registries.load(
+                Path(td), "agent-registry.json", failures, skips,
+                required=False))
+            self.assertEqual(failures, [])
+            self.assertEqual(len(skips), 1)
+
+    def test_absent_machine_registry_required_fails(self):
+        with tempfile.TemporaryDirectory() as td:
+            failures, skips = [], []
+            self.assertIsNone(lint_registries.load(
+                Path(td), "skill-registry.json", failures, skips,
+                required=True))
+            self.assertEqual(len(failures), 1)
+            self.assertEqual(skips, [])
+
+    def test_present_machine_registry_still_validated(self):
+        with tempfile.TemporaryDirectory() as td:
+            (Path(td) / "tool-registry.json").write_text("{not json")
+            failures, skips = [], []
+            self.assertIsNone(lint_registries.load(
+                Path(td), "tool-registry.json", failures, skips,
+                required=False))
+            self.assertTrue(any("invalid JSON" in f for f in failures))
+            self.assertEqual(skips, [])
+
+    def _routing(self, td, canonical_text, target_text, target_name="skill-routing-map.yaml"):
+        td = Path(td)
+        config = td / "config"; config.mkdir()
+        (config / "skill-routing-map.yaml").write_text(canonical_text)
+        live = td / "live"; live.mkdir()
+        (live / target_name).write_text(target_text)
+        legacy = td / "legacy.yaml"
+        legacy.symlink_to(live / target_name)
+        failures = []
+        lint_registries.check_routing_map(config, legacy, failures)
+        return failures
+
+    def test_legacy_symlink_identical_replica_accepted(self):
+        with tempfile.TemporaryDirectory() as td:
+            self.assertEqual(self._routing(td, "a: 1\n", "a: 1\n"), [])
+
+    def test_legacy_symlink_drifted_replica_fails(self):
+        with tempfile.TemporaryDirectory() as td:
+            failures = self._routing(td, "a: 1\n", "a: 2\n")
+            self.assertTrue(any("drifted" in f for f in failures), failures)
+
+    def test_legacy_symlink_wrong_target_fails(self):
+        with tempfile.TemporaryDirectory() as td:
+            failures = self._routing(td, "a: 1\n", "a: 1\n",
+                                     target_name="other.yaml")
+            self.assertTrue(failures)
+
+    def test_legacy_real_file_fails(self):
+        with tempfile.TemporaryDirectory() as td:
+            td = Path(td)
+            config = td / "config"; config.mkdir()
+            (config / "skill-routing-map.yaml").write_text("a: 1\n")
+            legacy = td / "legacy.yaml"; legacy.write_text("a: 1\n")
+            failures = []
+            lint_registries.check_routing_map(config, legacy, failures)
+            self.assertTrue(any("real file" in f for f in failures))
+
+
 if __name__ == "__main__":
     unittest.main()
