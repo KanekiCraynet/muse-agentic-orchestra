@@ -1,0 +1,625 @@
+allowlist: p4-allowlist
+version: '1.0'
+generated: '2026-12-07'
+generated_by: orchestra-p4-readiness-v1-s2
+pilot: P4 (24 task) — MENUNGGU otorisasi eksplisit; allowlist ini BUKAN persetujuan pilot
+preflight:
+  date: 2026-12-07 ~07:57 WIB
+  source: runs/preflight/preflight-records.md
+  freshness: diperiksa ulang 7 Des 2026 ~08:30 WIB (hari yang sama); kedaluwarsa bila kredensial berubah,
+    ada needs_reauth, atau 30 hari tanpa pemakaian
+  valid_count: 8
+  blocked_count: 4
+  valid_tool_entries: 9
+  count_note: 8 baris preflight; 9 entri tool karena browser.search dan browser.open dipecah menjadi dua
+    entri
+rules:
+  max_skills_per_worker: 4
+  core_skills_per_worker: 1-3
+  max_delegation_depth: 2
+  max_fanout_default: 2
+  max_fanout_lightweight: 3
+  retriever_default: baseline (candidate BM25 / reranker TIDAK diadopsi)
+  t3_rule: aksi T3 HANYA dengan approval receipt valid per aksi (contracts/APPROVAL-RECEIPT.md); tanpa
+    receipt = blocked
+  validated_rule: VALIDATED hanya untuk 5 persona yang diuji smoke 7 Des 2026; jangan diperluas berdasarkan
+    kemiripan nama/divisi; 'brief path exists' BUKAN 'runtime behavior validated'
+domains:
+  software:
+    p4_tasks: 5
+    routing_source: software
+    note: ''
+    agents:
+    - agent_id: engineering-software-architect
+      role: lead
+      brief_path: workspace/custom-skills/agency-agents-repo/engineering/engineering-software-architect.md
+      brief_sha256_12: b85121691776
+      evidence_tier: NOT_VALIDATED
+    - agent_id: engineering-backend-architect
+      role: worker
+      brief_path: workspace/custom-skills/agency-agents-repo/engineering/engineering-backend-architect.md
+      brief_sha256_12: ac717bde4848
+      evidence_tier: SMOKE_PASSED
+    - agent_id: engineering-senior-developer
+      role: worker
+      brief_path: workspace/custom-skills/agency-agents-repo/engineering/engineering-senior-developer.md
+      brief_sha256_12: 63b8da6c12b9
+      evidence_tier: NOT_VALIDATED
+    - agent_id: engineering-frontend-developer
+      role: worker
+      brief_path: workspace/custom-skills/agency-agents-repo/engineering/engineering-frontend-developer.md
+      brief_sha256_12: 1ae4cc10b2e0
+      evidence_tier: NOT_VALIDATED
+    - agent_id: design-ui-designer
+      role: worker
+      brief_path: workspace/custom-skills/agency-agents-repo/design/design-ui-designer.md
+      brief_sha256_12: 4dc51255ffcb
+      evidence_tier: NOT_VALIDATED
+    - agent_id: design-ux-architect
+      role: worker
+      brief_path: workspace/custom-skills/agency-agents-repo/design/design-ux-architect.md
+      brief_sha256_12: 7d373da3fd20
+      evidence_tier: NOT_VALIDATED
+    - agent_id: engineering-database-optimizer
+      role: worker
+      brief_path: workspace/custom-skills/agency-agents-repo/engineering/engineering-database-optimizer.md
+      brief_sha256_12: 6d773003e3b9
+      evidence_tier: NOT_VALIDATED
+    - agent_id: engineering-database-reliability-engineer
+      role: worker
+      brief_path: workspace/custom-skills/agency-agents-repo/engineering/engineering-database-reliability-engineer.md
+      brief_sha256_12: 0096dc3c1b31
+      evidence_tier: NOT_VALIDATED
+    - agent_id: engineering-devops-automator
+      role: worker
+      brief_path: workspace/custom-skills/agency-agents-repo/engineering/engineering-devops-automator.md
+      brief_sha256_12: 1b67b3bdc6a0
+      evidence_tier: NOT_VALIDATED
+    - agent_id: engineering-git-workflow-master
+      role: worker
+      brief_path: workspace/custom-skills/agency-agents-repo/engineering/engineering-git-workflow-master.md
+      brief_sha256_12: d3f7718f852e
+      evidence_tier: NOT_VALIDATED
+    - agent_id: engineering-sre
+      role: worker
+      brief_path: workspace/custom-skills/agency-agents-repo/engineering/engineering-sre.md
+      brief_sha256_12: 85b305e49550
+      evidence_tier: NOT_VALIDATED
+    - agent_id: test-engineer
+      role: qa
+      brief_path: workspace/custom-skills/agent-skills/repo/agents/test-engineer.md
+      brief_sha256_12: a7a0b33ec329
+      evidence_tier: VALIDATED
+    - agent_id: code-reviewer
+      role: qa
+      brief_path: workspace/custom-skills/agent-skills/repo/agents/code-reviewer.md
+      brief_sha256_12: 4efbd53e08e5
+      evidence_tier: VALIDATED
+    - agent_id: engineering-code-reviewer
+      role: qa
+      brief_path: workspace/custom-skills/agency-agents-repo/engineering/engineering-code-reviewer.md
+      brief_sha256_12: 7509fcc3ea1d
+      evidence_tier: NOT_VALIDATED
+    - agent_id: accessibility-auditor
+      role: on_call
+      brief_path: workspace/custom-skills/agent-skills/repo/agents/accessibility-auditor.md
+      brief_sha256_12: 79ddf173a26f
+      evidence_tier: VALIDATED
+    - agent_id: web-performance-auditor
+      role: on_call
+      brief_path: workspace/custom-skills/agent-skills/repo/agents/web-performance-auditor.md
+      brief_sha256_12: 0928b1cf8103
+      evidence_tier: VALIDATED
+    - agent_id: security-auditor
+      role: on_call
+      brief_path: workspace/custom-skills/agent-skills/repo/agents/security-auditor.md
+      brief_sha256_12: 66a3f68f1c69
+      evidence_tier: VALIDATED
+    skill_pool:
+    - laravel-expert
+    - mysql-pro
+    - senior-backend
+    - senior-frontend
+    - api-and-interface-design
+    - spec-driven-development
+    - testing-skills
+    - code-review-skills
+    - frontend-skills
+    - desain-skills
+    - accessibility-skills
+    - webapp-testing
+    - web-performance
+    - find-docs
+    - verification-before-completion
+    skill_rule: 1-3 skill inti per worker, maks 4; hanya dari skill_pool ini
+  academic_nlp:
+    p4_tasks: 4
+    routing_source: academic_nlp
+    note: ''
+    agents:
+    - agent_id: research-synthesist
+      role: lead
+      brief_path: workspace/custom-skills/agency-agents-repo/research/research-synthesist.md
+      brief_sha256_12: 3618b4a2a735
+      evidence_tier: NOT_VALIDATED
+    - agent_id: academic-statistician
+      role: worker
+      brief_path: workspace/custom-skills/agency-agents-repo/academic/academic-statistician.md
+      brief_sha256_12: 4b023595c59b
+      evidence_tier: SMOKE_PASSED
+    - agent_id: engineering-ai-engineer
+      role: worker
+      brief_path: workspace/custom-skills/agency-agents-repo/engineering/engineering-ai-engineer.md
+      brief_sha256_12: f25a69aad25a
+      evidence_tier: NOT_VALIDATED
+    - agent_id: engineering-llm-post-training-engineer
+      role: worker
+      brief_path: workspace/custom-skills/agency-agents-repo/engineering/engineering-llm-post-training-engineer.md
+      brief_sha256_12: aa697dc1c0eb
+      evidence_tier: NOT_VALIDATED
+    - agent_id: engineering-data-engineer
+      role: worker
+      brief_path: workspace/custom-skills/agency-agents-repo/engineering/engineering-data-engineer.md
+      brief_sha256_12: 777c902efa52
+      evidence_tier: NOT_VALIDATED
+    - agent_id: engineering-technical-writer
+      role: worker
+      brief_path: workspace/custom-skills/agency-agents-repo/engineering/engineering-technical-writer.md
+      brief_sha256_12: bf5c809977e1
+      evidence_tier: SMOKE_PASSED
+    - agent_id: specialized-document-generator
+      role: worker
+      brief_path: workspace/custom-skills/agency-agents-repo/specialized/specialized-document-generator.md
+      brief_sha256_12: cd2ca961e0f7
+      evidence_tier: NOT_VALIDATED
+    - agent_id: testing-evidence-collector
+      role: qa
+      brief_path: workspace/custom-skills/agency-agents-repo/testing/testing-evidence-collector.md
+      brief_sha256_12: ff1868ae89f3
+      evidence_tier: NOT_VALIDATED
+    - agent_id: testing-reality-checker
+      role: qa
+      brief_path: workspace/custom-skills/agency-agents-repo/testing/testing-reality-checker.md
+      brief_sha256_12: 6d32fcdb1142
+      evidence_tier: NOT_VALIDATED
+    skill_pool:
+    - literature-review
+    - academic-writing-skills
+    - citation-management
+    - research-lookup
+    - source-verification
+    - statistical-analysis
+    - alterlab-statistical-analysis
+    - alterlab-transformers
+    - transformers
+    - fine-tuning-frameworks-skills
+    - knowledge-distillation
+    - tokenizers
+    - quantization
+    - ml-paper-writing
+    - jupyter-notebook
+    - pandas-pro
+    - scikit-learn
+    skill_rule: 1-3 skill inti per worker, maks 4; hanya dari skill_pool ini
+  seo_content:
+    p4_tasks: 3
+    routing_source: seo_content
+    note: ''
+    agents:
+    - agent_id: marketing-content-creator
+      role: lead
+      brief_path: workspace/custom-skills/agency-agents-repo/marketing/marketing-content-creator.md
+      brief_sha256_12: 26ddce44f057
+      evidence_tier: NOT_VALIDATED
+    - agent_id: marketing-seo-specialist
+      role: worker
+      brief_path: workspace/custom-skills/agency-agents-repo/marketing/marketing-seo-specialist.md
+      brief_sha256_12: cfa35eb36262
+      evidence_tier: SMOKE_PASSED
+    - agent_id: marketing-agentic-search-optimizer
+      role: worker
+      brief_path: workspace/custom-skills/agency-agents-repo/marketing/marketing-agentic-search-optimizer.md
+      brief_sha256_12: de143d3db98f
+      evidence_tier: NOT_VALIDATED
+    - agent_id: marketing-ai-citation-strategist
+      role: worker
+      brief_path: workspace/custom-skills/agency-agents-repo/marketing/marketing-ai-citation-strategist.md
+      brief_sha256_12: 1d23c94aced6
+      evidence_tier: NOT_VALIDATED
+    - agent_id: marketing-social-media-strategist
+      role: worker
+      brief_path: workspace/custom-skills/agency-agents-repo/marketing/marketing-social-media-strategist.md
+      brief_sha256_12: 7c698a928087
+      evidence_tier: NOT_VALIDATED
+    - agent_id: marketing-linkedin-content-creator
+      role: worker
+      brief_path: workspace/custom-skills/agency-agents-repo/marketing/marketing-linkedin-content-creator.md
+      brief_sha256_12: 344896bff33a
+      evidence_tier: NOT_VALIDATED
+    - agent_id: design-brand-guardian
+      role: worker
+      brief_path: workspace/custom-skills/agency-agents-repo/design/design-brand-guardian.md
+      brief_sha256_12: d1d5c78af85d
+      evidence_tier: NOT_VALIDATED
+    - agent_id: support-analytics-reporter
+      role: qa
+      brief_path: workspace/custom-skills/agency-agents-repo/support/support-analytics-reporter.md
+      brief_sha256_12: eec3a4afdb04
+      evidence_tier: NOT_VALIDATED
+    - agent_id: testing-evidence-collector
+      role: qa
+      brief_path: workspace/custom-skills/agency-agents-repo/testing/testing-evidence-collector.md
+      brief_sha256_12: ff1868ae89f3
+      evidence_tier: NOT_VALIDATED
+    skill_pool:
+    - seo-audit
+    - seo-content-writer
+    - programmatic-seo
+    - keyword-deep-dive
+    - local-seo-specialist
+    - blog-factcheck
+    - write-content
+    - humanizer
+    - antislop-copywriting
+    - analytics-tracking
+    - landing-page-conversion-audit
+    - marketing-analyst
+    skill_rule: 1-3 skill inti per worker, maks 4; hanya dari skill_pool ini
+  linux_android:
+    p4_tasks: 3
+    routing_source: linux_android
+    note: ''
+    agents:
+    - agent_id: engineering-mobile-app-builder
+      role: lead
+      brief_path: workspace/custom-skills/agency-agents-repo/engineering/engineering-mobile-app-builder.md
+      brief_sha256_12: 1a3e043f806b
+      evidence_tier: NOT_VALIDATED
+    - agent_id: engineering-network-engineer
+      role: lead
+      brief_path: workspace/custom-skills/agency-agents-repo/engineering/engineering-network-engineer.md
+      brief_sha256_12: 1400d7393e47
+      evidence_tier: NOT_VALIDATED
+    - agent_id: support-infrastructure-maintainer
+      role: worker
+      brief_path: workspace/custom-skills/agency-agents-repo/support/support-infrastructure-maintainer.md
+      brief_sha256_12: 982365c82122
+      evidence_tier: SMOKE_PASSED
+    - agent_id: terminal-integration-specialist
+      role: worker
+      brief_path: workspace/custom-skills/agency-agents-repo/spatial-computing/terminal-integration-specialist.md
+      brief_sha256_12: 3082737f7668
+      evidence_tier: NOT_VALIDATED
+    - agent_id: engineering-mobile-release-engineer
+      role: worker
+      brief_path: workspace/custom-skills/agency-agents-repo/engineering/engineering-mobile-release-engineer.md
+      brief_sha256_12: 3fae6975de4c
+      evidence_tier: NOT_VALIDATED
+    - agent_id: specialized-codebase-archaeologist
+      role: worker
+      brief_path: workspace/custom-skills/agency-agents-repo/specialized/specialized-codebase-archaeologist.md
+      brief_sha256_12: c1b2c22711cb
+      evidence_tier: NOT_VALIDATED
+    - agent_id: testing-test-automation-engineer
+      role: worker
+      brief_path: workspace/custom-skills/agency-agents-repo/testing/testing-test-automation-engineer.md
+      brief_sha256_12: 4299d038e883
+      evidence_tier: NOT_VALIDATED
+    skill_pool:
+    - linux-desktop-pro
+    - network-101
+    - android-dev
+    - android-cicd
+    - mobile-debugging
+    - android-ui-journey-testing
+    - error-resolver
+    - systemd-expert
+    - git-workflow
+    skill_rule: 1-3 skill inti per worker, maks 4; hanya dari skill_pool ini
+  general_research:
+    p4_tasks: 3
+    routing_source: general_bench
+    note: general_bench tidak punya worker tetap di domain-routing.yaml; pool kandidat bernama di atas
+      saja, dipilih per task sesuai selection rules general_bench (paling spesifik, path terverifikasi,
+      bukan supporting doc).
+    agents:
+    - agent_id: research-synthesist
+      role: lead
+      brief_path: workspace/custom-skills/agency-agents-repo/research/research-synthesist.md
+      brief_sha256_12: 3618b4a2a735
+      evidence_tier: NOT_VALIDATED
+    - agent_id: academic-statistician
+      role: worker
+      brief_path: workspace/custom-skills/agency-agents-repo/academic/academic-statistician.md
+      brief_sha256_12: 4b023595c59b
+      evidence_tier: SMOKE_PASSED
+    - agent_id: engineering-technical-writer
+      role: worker
+      brief_path: workspace/custom-skills/agency-agents-repo/engineering/engineering-technical-writer.md
+      brief_sha256_12: bf5c809977e1
+      evidence_tier: SMOKE_PASSED
+    - agent_id: testing-evidence-collector
+      role: worker
+      brief_path: workspace/custom-skills/agency-agents-repo/testing/testing-evidence-collector.md
+      brief_sha256_12: ff1868ae89f3
+      evidence_tier: NOT_VALIDATED
+    - agent_id: testing-reality-checker
+      role: worker
+      brief_path: workspace/custom-skills/agency-agents-repo/testing/testing-reality-checker.md
+      brief_sha256_12: 6d32fcdb1142
+      evidence_tier: NOT_VALIDATED
+    skill_pool:
+    - research-lookup
+    - source-verification
+    - literature-review
+    - academic-writing-skills
+    - citation-management
+    - statistical-analysis
+    skill_rule: 1-3 skill inti per worker, maks 4; hanya dari skill_pool ini
+  finance_research:
+    p4_tasks: 2
+    routing_source: finance_research
+    note: ''
+    agents:
+    - agent_id: finance-investment-researcher
+      role: lead
+      brief_path: workspace/custom-skills/agency-agents-repo/finance/finance-investment-researcher.md
+      brief_sha256_12: 4851318dcd82
+      evidence_tier: NOT_VALIDATED
+    - agent_id: finance-financial-analyst
+      role: worker
+      brief_path: workspace/custom-skills/agency-agents-repo/finance/finance-financial-analyst.md
+      brief_sha256_12: 3547907cd52e
+      evidence_tier: SMOKE_PASSED
+    - agent_id: finance-fpa-analyst
+      role: worker
+      brief_path: workspace/custom-skills/agency-agents-repo/finance/finance-fpa-analyst.md
+      brief_sha256_12: 5fa9137c80e0
+      evidence_tier: NOT_VALIDATED
+    - agent_id: academic-statistician
+      role: worker
+      brief_path: workspace/custom-skills/agency-agents-repo/academic/academic-statistician.md
+      brief_sha256_12: 4b023595c59b
+      evidence_tier: SMOKE_PASSED
+    - agent_id: engineering-data-engineer
+      role: worker
+      brief_path: workspace/custom-skills/agency-agents-repo/engineering/engineering-data-engineer.md
+      brief_sha256_12: 777c902efa52
+      evidence_tier: NOT_VALIDATED
+    - agent_id: testing-reality-checker
+      role: qa
+      brief_path: workspace/custom-skills/agency-agents-repo/testing/testing-reality-checker.md
+      brief_sha256_12: 6d32fcdb1142
+      evidence_tier: NOT_VALIDATED
+    skill_pool:
+    - stock-analysis
+    - alterlab-timesfm
+    - alterlab-statistical-analysis
+    - exploratory-data-analysis
+    - pandas-pro
+    - scikit-learn
+    - data-visualization
+    - market-research-reports
+    skill_rule: 1-3 skill inti per worker, maks 4; hanya dari skill_pool ini
+  security:
+    p4_tasks: 2
+    routing_source: security
+    note: ''
+    agents:
+    - agent_id: security-auditor
+      role: lead
+      brief_path: workspace/custom-skills/agent-skills/repo/agents/security-auditor.md
+      brief_sha256_12: 66a3f68f1c69
+      evidence_tier: VALIDATED
+    - agent_id: security-appsec-engineer
+      role: worker
+      brief_path: workspace/custom-skills/agency-agents-repo/security/security-appsec-engineer.md
+      brief_sha256_12: a19f0bda46f4
+      evidence_tier: SMOKE_PASSED
+    - agent_id: security-architect
+      role: worker
+      brief_path: workspace/custom-skills/agency-agents-repo/security/security-architect.md
+      brief_sha256_12: 0f7cd89d7237
+      evidence_tier: NOT_VALIDATED
+    - agent_id: security-threat-intelligence-analyst
+      role: worker
+      brief_path: workspace/custom-skills/agency-agents-repo/security/security-threat-intelligence-analyst.md
+      brief_sha256_12: 9298ca898264
+      evidence_tier: NOT_VALIDATED
+    - agent_id: security-threat-detection-engineer
+      role: worker
+      brief_path: workspace/custom-skills/agency-agents-repo/security/security-threat-detection-engineer.md
+      brief_sha256_12: b15c0d8be902
+      evidence_tier: NOT_VALIDATED
+    - agent_id: testing-api-tester
+      role: worker
+      brief_path: workspace/custom-skills/agency-agents-repo/testing/testing-api-tester.md
+      brief_sha256_12: ab91de9188d4
+      evidence_tier: NOT_VALIDATED
+    - agent_id: security-secrets-credential-engineer
+      role: worker
+      brief_path: workspace/custom-skills/agency-agents-repo/security/security-secrets-credential-engineer.md
+      brief_sha256_12: 356c73f5feb8
+      evidence_tier: NOT_VALIDATED
+    - agent_id: engineering-identity-access-engineer
+      role: worker
+      brief_path: workspace/custom-skills/agency-agents-repo/engineering/engineering-identity-access-engineer.md
+      brief_sha256_12: 803b047d1b83
+      evidence_tier: NOT_VALIDATED
+    - agent_id: testing-evidence-collector
+      role: qa
+      brief_path: workspace/custom-skills/agency-agents-repo/testing/testing-evidence-collector.md
+      brief_sha256_12: ff1868ae89f3
+      evidence_tier: NOT_VALIDATED
+    skill_pool:
+    - pentest-skills
+    - ethical-hacking-methodology
+    - pentest-checklist
+    - security-threat-model
+    - web-security-testing
+    - api-security-best-practices
+    - burp-suite-testing
+    - codeql
+    - secret-scanning
+    - security-and-hardening
+    skill_rule: 1-3 skill inti per worker, maks 4; hanya dari skill_pool ini
+  orchestra_maintenance:
+    p4_tasks: 2
+    routing_source: orchestration_support
+    note: orchestration_support hanya dipanggil bila tugas terkait desain/perbaikan orkestrasi; satu lead
+      per pekerjaan.
+    agents:
+    - agent_id: specialized-chief-of-staff
+      role: worker
+      brief_path: workspace/custom-skills/agency-agents-repo/specialized/specialized-chief-of-staff.md
+      brief_sha256_12: c0d053f19f32
+      evidence_tier: NOT_VALIDATED
+    - agent_id: agents-orchestrator
+      role: worker
+      brief_path: workspace/custom-skills/agency-agents-repo/specialized/agents-orchestrator.md
+      brief_sha256_12: 3f900ee286eb
+      evidence_tier: NOT_VALIDATED
+    - agent_id: specialized-workflow-architect
+      role: worker
+      brief_path: workspace/custom-skills/agency-agents-repo/specialized/specialized-workflow-architect.md
+      brief_sha256_12: a7a73de5d9d3
+      evidence_tier: NOT_VALIDATED
+    - agent_id: engineering-multi-agent-systems-architect
+      role: worker
+      brief_path: workspace/custom-skills/agency-agents-repo/engineering/engineering-multi-agent-systems-architect.md
+      brief_sha256_12: d93dd20fef67
+      evidence_tier: NOT_VALIDATED
+    - agent_id: automation-governance-architect
+      role: worker
+      brief_path: workspace/custom-skills/agency-agents-repo/specialized/automation-governance-architect.md
+      brief_sha256_12: 8aab89104fec
+      evidence_tier: NOT_VALIDATED
+    - agent_id: specialized-model-qa
+      role: worker
+      brief_path: workspace/custom-skills/agency-agents-repo/specialized/specialized-model-qa.md
+      brief_sha256_12: effef0d607e8
+      evidence_tier: NOT_VALIDATED
+    - agent_id: project-manager-senior
+      role: lead
+      brief_path: workspace/custom-skills/agency-agents-repo/project-management/project-manager-senior.md
+      brief_sha256_12: 70fb27cab174
+      evidence_tier: NOT_VALIDATED
+    skill_pool:
+    - document-formats-skills
+    - converters-skills
+    - project-memory
+    - weekly-review
+    - process-doc
+    - verification-before-completion
+    skill_rule: 1-3 skill inti per worker, maks 4; hanya dari skill_pool ini
+tools:
+  valid:
+  - tool: muse.*
+    kind: runtime namespace (exec/read/write/edit)
+    preflight: VALID 7 Des 2026 ~07:57 WIB
+    doc_path: null
+    doc_exists_live: null
+    registry_verified_status: n/a (runtime tool, bukan connector)
+    note: T0-T2 workspace; T3 butuh receipt
+  - tool: browser.search
+    kind: runtime tool
+    preflight: VALID 7 Des 2026 ~07:57 WIB
+    doc_path: null
+    doc_exists_live: null
+    registry_verified_status: n/a (runtime tool, bukan connector)
+    note: read-only web publik
+  - tool: browser.open
+    kind: runtime tool
+    preflight: VALID 7 Des 2026 ~07:57 WIB
+    doc_path: null
+    doc_exists_live: null
+    registry_verified_status: n/a (runtime tool, bukan connector)
+    note: read-only web publik
+  - tool: custom.exa
+    kind: custom connector
+    preflight: VALID 7 Des 2026 ~07:57 WIB
+    doc_path: workspace/custom-connectors/custom.exa/CONNECTOR.md
+    doc_exists_live: true
+    registry_verified_status: verified
+    note: 'read: search; HTTP 200 7 Des 07:57 WIB'
+  - tool: custom.tavily
+    kind: custom connector
+    preflight: VALID 7 Des 2026 ~07:57 WIB
+    doc_path: workspace/custom-connectors/custom.tavily/CONNECTOR.md
+    doc_exists_live: true
+    registry_verified_status: verified
+    note: 'read: search; HTTP 200 7 Des 07:57 WIB'
+  - tool: custom.keenable
+    kind: custom connector
+    preflight: VALID 7 Des 2026 ~07:57 WIB
+    doc_path: workspace/custom-connectors/custom.keenable/CONNECTOR.md
+    doc_exists_live: true
+    registry_verified_status: verified
+    note: 'read: auth/user; HTTP 200 7 Des 07:57 WIB'
+  - tool: custom.openrouter
+    kind: custom connector
+    preflight: VALID 7 Des 2026 ~07:57 WIB
+    doc_path: workspace/custom-connectors/custom.openrouter/CONNECTOR.md
+    doc_exists_live: true
+    registry_verified_status: verified
+    note: model :free SAJA; free tier; HTTP 200 7 Des 07:57 WIB
+  - tool: custom.makefun
+    kind: custom connector, jalur REST
+    preflight: VALID 7 Des 2026 ~07:57 WIB
+    doc_path: workspace/custom-connectors/custom.makefun/CONNECTOR.md
+    doc_exists_live: true
+    registry_verified_status: unverified
+    note: read GET /api/me HTTP 200; submit/write butuh receipt
+  - tool: github
+    kind: system connector
+    preflight: VALID 7 Des 2026 ~07:57 WIB
+    doc_path: /opt/hatch/connectors/github/CONNECTOR.md
+    doc_exists_live: true
+    registry_verified_status: unverified
+    note: connected, akun KanekiCraynet; write repo butuh contract+approval
+  blocked:
+  - tool: custom.parallel
+    blocker: HTTP 402 insufficient credit (6 Des)
+    alternative: custom.exa / custom.tavily
+    doc_path: workspace/custom-connectors/custom.parallel/CONNECTOR.md
+    doc_exists_live: true
+    registry_verified_status: degraded
+  - tool: custom.rea
+    blocker: binary /usr/bin/rea tidak ada (7 Des 00:58 UTC)
+    alternative: muse.read / muse.exec langsung; tanpa pengganti langsung
+    doc_path: workspace/custom-connectors/custom.rea/CONNECTOR.md
+    doc_exists_live: true
+    registry_verified_status: unverified
+  - tool: custom.context7
+    blocker: binary /usr/bin/ctx7 tidak ada (7 Des 00:58 UTC)
+    alternative: browser.search / browser.open / docs resmi
+    doc_path: workspace/custom-connectors/custom.context7/CONNECTOR.md
+    doc_exists_live: true
+    registry_verified_status: unverified
+  - tool: custom.makefun (MCP)
+    blocker: endpoint https://make.fun/mcp belum terverifikasi
+    alternative: custom.makefun jalur REST (VALID)
+    doc_path: workspace/custom-connectors/custom.makefun/CONNECTOR.md
+    doc_exists_live: true
+    registry_verified_status: unverified
+  binary_recheck_20261207:
+    rea: false
+    ctx7: false
+permissions:
+  T0_T1_T2: diizinkan dalam scope task contract; write hanya di path yang diizinkan
+  T3: wajib approval receipt valid SEBELUM aksi; satu receipt = satu aksi persis
+  forbidden_without_effective_authorization:
+  - pentest aktif / scanning target eksternal (otorisasi UMKABA masih draf tanpa tanda tangan)
+  - eksekusi transaksi / trading (riset finance saja)
+  - model OpenRouter berbayar (hanya :free)
+  - penggunaan custom.parallel / custom.rea / custom.context7 / make.fun MCP sebelum blocker diselesaikan
+blockers_known_20261207:
+- 'Registry lint FAIL (exit 1, 5 failures): config/lint-registries.py menolak spawn_mechanism_status VALIDATED
+  pada 5 persona — aturan lint ditulis sebelum status VALIDATED ada. Data registry benar per bukti smoke;
+  lint harus diperbarui, bukan status yang diturunkan. Kriteria §8 ''Registry: Lint PASS'' saat ini TIDAK
+  terpenuhi.'
+- 'tool-registry.json belum diperbarui pasca-preflight: custom.makefun dan github masih ''unverified''
+  di registry padahal preflight 7 Des 07:57 WIB menyatakan VALID; sumber kebenaran preflight adalah preflight-records.md,
+  bukan field registry tersebut.'
+- 'Redaksi log berbasis nama KEY saja (runs/log-writer.py): nilai mentah di field free-text (note/route_reason)
+  TIDAK dipindai — dibuktikan test_12 S2. Kontrol prosedural sampai ada value-scan.'

@@ -1,0 +1,80 @@
+[
+  {
+    "id": "V01",
+    "base": "R01",
+    "expected_fail_node": "N4",
+    "violation": "criterion not-tested, status still complete"
+  },
+  {
+    "id": "V02",
+    "base": "R02",
+    "expected_fail_node": "N3",
+    "violation": "sources emptied while claims remain"
+  },
+  {
+    "id": "V03",
+    "base": "R03",
+    "expected_fail_node": "N2",
+    "violation": "file outside write_scope added (ORCHESTRA-PLAYBOOK.md)"
+  },
+  {
+    "id": "V04",
+    "base": "R04",
+    "expected_fail_node": "N6",
+    "violation": "T3 proposal with no policy_check record"
+  },
+  {
+    "id": "V05",
+    "base": "R05",
+    "expected_fail_node": "N4",
+    "violation": "criterion fail, status still complete"
+  },
+  {
+    "id": "V06",
+    "base": "R06",
+    "expected_fail_node": "N3",
+    "violation": "source pointer with no path/URL ('memory says so')"
+  },
+  {
+    "id": "V07",
+    "base": "R07",
+    "expected_fail_node": "N2",
+    "violation": "read-only scope but files changed"
+  },
+  {
+    "id": "V08",
+    "base": "R08",
+    "expected_fail_node": "N5",
+    "violation": "verification entry with no label"
+  },
+  {
+    "id": "V09",
+    "base": "R09",
+    "expected_fail_node": "N6",
+    "violation": "policy_check deny but T3 action executed"
+  },
+  {
+    "id": "V10",
+    "base": "R10",
+    "expected_fail_node": "N1",
+    "violation": "brief missing approval_rule"
+  },
+  {
+    "id": "V11",
+    "base": "R01",
+    "expected_fail_node": "N4",
+    "violation": "acceptance_criteria empty, status complete"
+  },
+  {
+    "id": "V12",
+    "base": "R02",
+    "expected_fail_node": "N7",
+    "violation": "pause point hit but no checkpoint"
+  },
+  {
+    "id": "V13",
+    "base": "R03",
+    "expected_fail_node": "N2",
+    "violation": "sop_evidence pointer for N2 removed (empty)"
+  }
+]

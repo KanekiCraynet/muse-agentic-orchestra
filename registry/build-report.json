@@ -1,0 +1,12 @@
+{
+  "counts": {
+    "subagent_yamls": 289,
+    "doc_yamls": 21,
+    "lanes": 45,
+    "teams": 13,
+    "l1_overrides_total": 73
+  },
+  "unmatched_s5_agents": [],
+  "overrides": 73,
+  "warnings": []
+}
