@@ -28,7 +28,7 @@ Skill pack kandidat (L1): `social-media-strategy`, `content-calendar`, `copywrit
 2. **Draf** (strategist): copy hook-first + komentar pertama (cerita lengkap); bila ada gambar, buat poster asli (tanpa art berhak cipta).
 3. **Gate** (brand-guardian + reality-checker): nada sesuai akun, klaim terverifikasi, tidak ada janji yang tidak bisa dipenuhi.
 4. **Approval user + receipt** (T3): tidak ada post tanpa approval copy persis + media dari user DAN approval receipt (`contracts/APPROVAL-RECEIPT.md`) yang menyebut aksi persis, target Page/akun, expiry, dan rollback (hapus post). Connector preflight facebook_cli: status/auth, target terkonfirmasi (akun personal fokus; Page hanya bila posting ke Page dan terkonfirmasi managed), bedakan read vs write.
-5. **Posting** (root, setelah receipt `used` atomik): via connector facebook_cli; verifikasi post benar-benar tayang. Hasil ambigu: cek timeline dulu, jangan post ulang.
+5. **Posting** (root, setelah receipt `used` atomik): via connector facebook_cli; verifikasi post benar-benar tayang. Hasil ambigu: cek timeline dulu; post ulang hanya bila terbukti belum tayang, dengan receipt baru.
 6. **Tindak lanjut**: pantau komentar awal; jawab pertanyaan faktual bila ada.
 
 ## Definition of done

@@ -30,7 +30,7 @@ Skill pack kandidat: `seo-audit`, `seo-content-writer`, `programmatic-seo`, `key
 6. **Review brand / editorial** — konsistensi suara brand, ejaan, nada.
 7. **On-page check + analytics plan** — meta, struktur heading, internal link, rencana pengukuran.
 8. **Approval user + receipt** — copy dan media final disetujui eksplisit DAN approval receipt (`contracts/APPROVAL-RECEIPT.md`) menyebut aksi persis (publish/schedule), target situs/akun, expiry, rollback (unpublish/batalkan jadwal). Connector preflight untuk target publish.
-9. **Publish/schedule hanya dengan receipt** — agent boleh menyiapkan konten dan jadwal, tetapi tidak menerbitkan atau mengubah akun tanpa receipt T3 yang ditandai `used` atomik sebelum eksekusi. Hasil ambigu: verifikasi state target, jangan publish ulang.
+9. **Publish/schedule hanya dengan receipt** — agent boleh menyiapkan konten dan jadwal, tetapi tidak menerbitkan atau mengubah akun tanpa receipt T3 yang ditandai `used` atomik sebelum eksekusi. Hasil ambigu: verifikasi state target; publish ulang hanya bila terbukti belum terjadi, dengan receipt baru (idempotency key sama bila target mendukung dedupe).
 
 ## Definition of done
 

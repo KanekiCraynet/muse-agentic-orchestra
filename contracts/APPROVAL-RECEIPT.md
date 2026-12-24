@@ -27,6 +27,7 @@ verified_by: null   # diisi VERIFIER (bukan claimant): {actor: "id worker/parent
 rollback_plan: "cara membatalkan/mengembalikan bila aksi gagal"
 expiry: "YYYY-MM-DD HH:MM TZ"   # persetujuan kedaluwarsa setelah ini; aksi setelah expiry butuh receipt baru
 status: "approved | used | expired | revoked"
+idempotency_key: null  # WAJIB bila target mendukung dedupe / retry ambigu mungkin; key sama hanya di bawah receipt baru
 claimed_at: null    # diisi saat transisi atomik approved -> used, sebelum eksekusi
 executed_at: null   # diisi setelah aksi dijalankan
 executed_result: null

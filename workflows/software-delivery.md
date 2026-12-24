@@ -45,5 +45,5 @@ Skill pack kandidat: `laravel-expert`, `mysql-pro`, `senior-backend`, `senior-fr
 ## Catatan keamanan
 
 - Jangan commit secret, credential, atau key. Periksa diff sebelum integrasi.
-- Perubahan auth, pembayaran, atau data pengguna: reviewer independen wajib; bila menyentuh akun/transaksi/data produksi atau side effect eksternal = T3 + approval receipt, bukan T2.
+- Perubahan auth, pembayaran, atau data pengguna: reviewer independen wajib; edit lokal kode auth/pembayaran/data tetap T2; menjadi T3 + approval receipt hanya saat aksinya konsekuensial/eksternal (deploy, ubah akun, transaksi, hapus/ubah data produksi, publish).
 - Dependency baru diperiksa lisensi dan keamanannya sebelum dipakai.
