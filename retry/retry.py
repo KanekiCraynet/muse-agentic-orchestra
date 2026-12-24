@@ -101,12 +101,12 @@ PERMANENT_MARKERS = (
 
 def classify_message(message):
     """Classify a plain error message. Returns 'transient', 'permanent', or None."""
-    text = str(message)
+    text = str(message).casefold()
     for marker in PERMANENT_MARKERS:
-        if marker in text:
+        if marker.casefold() in text:
             return "permanent"
     for marker in TRANSIENT_MARKERS:
-        if marker in text:
+        if marker.casefold() in text:
             return "transient"
     return None
 
@@ -130,8 +130,6 @@ def classify(exc, *, classifier=None):
     if verdict is not None:
         return verdict
     if isinstance(exc, (TimeoutError, ConnectionError)):
-        return "transient"
-    if isinstance(exc, OSError):
         return "transient"
     return "permanent"
 
@@ -216,12 +214,14 @@ def retry(fn, *, max_attempts=3, base_delay=1.0, max_delay=300.0,
                     attempts=attempt, last_error=error,
                     idempotency_key=key, final_state=state,
                 ) from error
+            sleep(backoff_delay(attempt, base_delay=base_delay,
+                                max_delay=max_delay, rng=rng))
+            # Fresh check AFTER backoff, immediately before re-execution:
+            # approval revoked during the sleep must stop the retry.
             if approval_check is not None and not approval_check():
                 raise RetryAborted(
                     "approval re-check failed before retry; not re-executing",
                     attempts=attempt, last_error=error,
                     idempotency_key=key,
                 ) from error
-            sleep(backoff_delay(attempt, base_delay=base_delay,
-                                max_delay=max_delay, rng=rng))
     raise AssertionError("unreachable")  # pragma: no cover

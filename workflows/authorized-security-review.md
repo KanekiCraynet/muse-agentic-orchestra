@@ -17,7 +17,7 @@ Audit keamanan aplikasi, threat modeling, review autentikasi, security hardening
 | API/security testing | `testing-api-tester`, `testing-evidence-collector` | `agency-agents-repo/testing/` |
 | Secrets/identity | `security-secrets-credential-engineer`, `engineering-identity-access-engineer` | `agency-agents-repo/security/`, `agency-agents-repo/engineering/` |
 
-Skill pack kandidat: `pentest-skills`, `ethical-hacking-methodology`, `pentest-checklist`, `security-threat-model`, `web-security-testing`, `api-security-best-practices`, `burp-suite-testing`, `codeql`, `secret-scanning`, `security-and-hardening`.
+Skill pack kandidat (`burp-suite-testing` manual-only, hanya bila user/parent menyebutnya untuk task persis ini): `pentest-skills`, `ethical-hacking-methodology`, `pentest-checklist`, `security-threat-model`, `web-security-testing`, `api-security-best-practices`, `codeql`, `secret-scanning`, `security-and-hardening`.
 
 ## Authorization gate — WAJIB DIBACA VERBATIM
 

@@ -106,10 +106,10 @@ routing_confidence:
       condition: "both signals >= 0.85 AND no critical ambiguity"
       action: "dispatch to identified domain"
     brief_parent_check:
-      range: [0.65, 0.84]
+      range: "[0.65, 0.85)"  # half-open: no overlap at 0.65, no gap below 0.85
       action: "parent does a brief check; may dispatch with written assumptions if low risk"
     clarify:
-      max_confidence: 0.65
+      max_confidence: "<0.65"
       action: "ask exactly one highest-impact clarification question"
     no_dispatch_any_confidence:
       condition: "scope/authorization/target identity unclear for a risky action"

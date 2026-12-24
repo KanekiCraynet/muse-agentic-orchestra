@@ -26,9 +26,9 @@ Skill pack kandidat: `linux-desktop-pro`, `network-101`, `android-dev`, `android
 3. **Pengumpulan bukti** — log dan output perintah disimpan sebagai evidence.
 4. **Ranking hipotesis** — dari yang paling mungkin dan paling murah diuji.
 5. **Satu test terkontrol per waktu** — ubah satu variabel per percobaan; catat hasil tiap percobaan.
-6. **Perbaikan berisiko paling rendah** — pilih fix dengan reversibility terbaik.
-7. **Verifikasi pasca-perubahan** — gejala hilang? Tidak ada regresi?
-8. **Catatan recovery** — cara kembali bila fix gagal.
+6. **Recovery path dulu** — sebelum mutasi apa pun: catat precondition, backup terverifikasi, dan cara kembali bila fix gagal. Fix destruktif tanpa recovery terverifikasi dilarang; aksi destruktif = T3 + approval receipt.
+7. **Perbaikan berisiko paling rendah** — pilih fix dengan reversibility terbaik, satu variabel per percobaan.
+8. **Verifikasi pasca-perubahan** — gejala hilang? Tidak ada regresi? Bila gagal, jalankan recovery path langkah 6.
 
 ## Definition of done
 

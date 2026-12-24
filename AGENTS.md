@@ -52,7 +52,7 @@ Definisi kanonis (rekonsiliasi 18 Des 2026): satu tier, dua sumbu — kompleksit
 ## 6. Skill
 
 - Muat **1–3 skill inti per worker**, maksimal 4 bila lintas-disiplin.
-- Verifikasi `SKILL.md` benar-benar ada di `~/workspace/custom-skills/<skill>/SKILL.md` sebelum dipakai. Source of truth adalah disk live, bukan roster lama.
+- Verifikasi `SKILL.md` benar-benar ada di `$ORCHESTRA_SKILLS_ROOT/<skill>/SKILL.md` sebelum dipakai (default `~/workspace/custom-skills/` di VM live; repo replikasi tanpa direktori itu wajib set env var). Source of truth adalah disk live, bukan roster lama; path tidak ada = fail closed, jangan spawn dengan skill yang tidak terverifikasi.
 - Gunakan nama kanonis hasil konsolidasi (mis. `testing-skills`, `code-review-skills`, `frontend-skills`, `desain-skills`, `pentest-skills`, `document-formats-skills`). Jangan aktifkan nama lama yang sudah diserap/dihapus tanpa memeriksa path live.
 - Skill alternatif/fallback tidak boleh mengganti primary secara diam-diam — bandingkan dan laporkan perbedaannya.
 - Skill `[PAID]` diperiksa syarat layanan/biaya dan status koneksi sebelum dijanjikan.
