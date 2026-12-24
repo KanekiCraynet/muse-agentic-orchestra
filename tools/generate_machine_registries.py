@@ -147,7 +147,7 @@ def build_tools(system_root, custom_root):
                 "doc_path": home_rel(doc),
                 "type": kind,
                 "verified_status": "unverified",
-                "last_check": date.today().isoformat(),
+                "last_check": None,  # doc scan only, no status probe
             })
     connectors.sort(key=lambda c: c["name"])
     return {"count": len(connectors), "generated": date.today().isoformat(),
