@@ -376,3 +376,28 @@ class Audit3SelfContained(unittest.TestCase):
         self.assertTrue(any(r["key"] == "decision_log_events" for r in drift),
                         result)
         self.assertIn("mem0_count", result["not_collected"])
+
+
+class Audit3CodeAntRound1(unittest.TestCase):
+    def test_lint_non_dict_records_not_returned(self):
+        failures = []
+        recs = lint_registries.check_records(
+            {"count": 2, "records": ["x", {"agent_id": "a"}]},
+            "agent-registry.json", "records", [], None, failures)
+        self.assertEqual(recs, [{"agent_id": "a"}])
+        self.assertTrue(any("not an object" in f for f in failures))
+
+    def test_run_verifiers_malformed_graph_rejects(self):
+        packet = ROOT / "sop-graph/tests/clean-R01.json"
+        for graph in ({"nodes": []}, {"id": "g", "version": "1", "nodes": []},
+                      {"id": "g", "version": "1", "nodes": [{"id": "N1"}]},
+                      {"id": "g", "version": "1", "nodes": ["x"]}):
+            with tempfile.TemporaryDirectory() as td:
+                g = Path(td) / "graph.json"; g.write_text(json.dumps(graph))
+                r = subprocess.run(
+                    [sys.executable, str(ROOT / "sop-graph/run_verifiers.py"),
+                     "--packet", str(packet), "--graph", str(g), "--json"],
+                    capture_output=True, text=True)
+            self.assertEqual(r.returncode, 1, graph)
+            self.assertEqual(json.loads(r.stdout)["verdict"], "REJECT")
+            self.assertNotIn("Traceback", r.stderr)

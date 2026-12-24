@@ -108,7 +108,9 @@ def check_records(data, name, key, required, path_field, failures):
                 failures.append(f"{name}: {rid}: path missing on disk: {path}")
         elif path_field:
             failures.append(f"{name}: {rid}: no '{path_field}' value")
-    return records
+    # Callers iterate the result with rec.get(...): hand back dicts only,
+    # non-object records already recorded as failures above.
+    return [rec for rec in records if isinstance(rec, dict)]
 
 
 def main():
@@ -116,7 +118,9 @@ def main():
     parser.add_argument("--config", default=str(DEFAULT_CONFIG),
                         help="config dir holding the registry JSONs")
     args = parser.parse_args()
-    config = resolve_path(args.config)
+    # --config is a caller-supplied CLI path: expand ~/ but keep relative
+    # paths CWD-relative (only record paths anchor at $HOME).
+    config = Path(args.config).expanduser()
     failures = []
 
     agents = load(config, "agent-registry.json", failures)

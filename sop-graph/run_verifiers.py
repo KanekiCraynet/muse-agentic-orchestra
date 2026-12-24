@@ -68,10 +68,17 @@ def main():
     except (OSError, ValueError) as e:
         print(json.dumps({"verdict": "REJECT", "error": f"unreadable input: {e}"}))
         return 1
+    nodes = graph.get("nodes") if isinstance(graph, dict) else None
     if not isinstance(packet, dict) or not isinstance(graph, dict) \
-            or not isinstance(graph.get("nodes"), list):
+            or not graph.get("id") or not graph.get("version") \
+            or not isinstance(nodes, list) or not nodes \
+            or not all(isinstance(n, dict) and n.get("id")
+                       and n.get("check_kind") in ("mechanical", "judge")
+                       for n in nodes):
         print(json.dumps({"verdict": "REJECT",
-                          "error": "packet/graph is not a JSON object with nodes"}))
+                          "error": "packet/graph malformed: graph needs id, "
+                                   "version and non-empty nodes with "
+                                   "id + check_kind"}))
         return 1
     evidence = packet.get("sop_evidence")
     if not isinstance(evidence, dict):
@@ -93,8 +100,11 @@ def main():
                               "'judge — <note>'; ACCEPT requires it",
                     "pointer": pointer}
             continue
-        mod = importlib.import_module("verify_" + nid)
-        passed, reason = mod.check(packet)
+        try:
+            mod = importlib.import_module("verify_" + nid)
+            passed, reason = mod.check(packet)
+        except Exception as e:  # malformed packet fields: fail, no traceback
+            passed, reason = False, f"verifier error: {type(e).__name__}: {e}"
         pointer = evidence.get(nid, "")
         if not pointer_ok(nid, pointer):
             if passed:
