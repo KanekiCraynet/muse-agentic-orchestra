@@ -1,5 +1,7 @@
 # Muse Agentic Orchestra
 
+A parent-led multi-agent orchestration standard for Muse: one root agent owns decisions, dispatches domain workers, routes skills, and closes work with evidence, not claims. Adopted 7 December 2026 and used daily.
+
 Standar orkestrasi multi-agent untuk Muse: bagaimana satu agent utama (root)
 memimpin worker, membagi tugas per domain, dan menutup pekerjaan dengan bukti,
 bukan klaim. Versi 1.0, diadopsi 7 Desember 2026, dipakai harian di VM
